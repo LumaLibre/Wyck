@@ -6,6 +6,7 @@ rootProject.name = "Wyck"
 
 include(":api")
 include(":runtime")
+include(":minecraft:26_3")
 include(":decoders")
 include(":bundle")
 include(":codegen")

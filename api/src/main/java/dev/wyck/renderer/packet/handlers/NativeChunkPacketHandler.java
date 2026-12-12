@@ -29,7 +29,14 @@ public interface NativeChunkPacketHandler {
     }
 
     int CHUNK_SECTION_SIZE = 16;
-    int CHUNK_SECTIONS = 4;
+
+    /**
+     * Gets the number of blocks along one edge of a stored biome cell.
+     * @return depends on the Minecraft implementation. (26.4 = 1, 26.3 = 4)
+     * @since 4.0.0
+     */
+    @AsOf("4.0.0")
+    int biomeCellSize();
 
     /**
      * Decodes a clientbound chunk packet exactly once, lets the supplied resolver inspect the

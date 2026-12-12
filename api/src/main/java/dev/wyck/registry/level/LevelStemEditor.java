@@ -33,7 +33,7 @@ public interface LevelStemEditor {
     @AsOf("2.3.0")
     static LevelStemEditor create() {
         record Holder() {
-            static final WireProvider<LevelStemEditor> WIRE = WireProvider.create("dev.wyck.registry.level.RuntimeLevelStemEditor");
+            static final WireProvider<LevelStemEditor> WIRE = WireProvider.create("dev.wyck.*?.registry.level.RuntimeLevelStemEditor");
         }
         return Holder.WIRE.getNew();
     }

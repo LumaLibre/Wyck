@@ -9,7 +9,6 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.biome.Climate;
-import net.minecraft.world.level.biome.BiomeResolver;
 import org.jetbrains.annotations.ApiStatus;
 import org.jspecify.annotations.NullMarked;
 
@@ -21,7 +20,7 @@ import java.util.stream.Stream;
 
 @NullMarked
 @ApiStatus.Internal
-public final class CustomBiomeSourceBridge extends net.minecraft.world.level.biome.BiomeSource {
+public abstract class CustomBiomeSourceBridge extends net.minecraft.world.level.biome.BiomeSource {
 
     private final CustomBiomeSource delegate;
     private final Map<ResourceKey, Holder<net.minecraft.world.level.biome.Biome>> possibleBiomes;
@@ -47,12 +46,7 @@ public final class CustomBiomeSourceBridge extends net.minecraft.world.level.bio
         return this.possibleBiomes.values().stream();
     }
 
-    @Override
-    public BiomeResolver createResolver(Climate.Sampler sampler) {
-        return (quartX, quartY, quartZ) -> resolveBiome(quartX, quartY, quartZ, sampler);
-    }
-
-    private Holder<net.minecraft.world.level.biome.Biome> resolveBiome(int quartX, int quartY, int quartZ, Climate.Sampler sampler) {
+    protected final Holder<net.minecraft.world.level.biome.Biome> resolveBiome(int quartX, int quartY, int quartZ, Climate.Sampler sampler) {
         Biome selected = Preconditions.checkNotNull(
             this.delegate.biome(new BiomeSourceContextImpl(quartX, quartY, quartZ, sampler)),
             "Custom biome source returned null"

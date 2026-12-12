@@ -22,7 +22,7 @@ import org.jspecify.annotations.NullMarked;
  */
 @NullMarked
 @AsOf("2.4.0")
-@Generated("2026-09-19T08:19:43.850556Z")
+@Generated("2026-12-12T09:06:36.538823Z")
 public final class Noises {
     // From: Noises
     @AsOf("2.4.0")
@@ -125,6 +125,8 @@ public final class Noises {
     public static final NoiseParameters ICEBERG_PILLAR_ROOF = reference("iceberg_pillar_roof");
     @AsOf("2.4.0")
     public static final NoiseParameters ICEBERG_SURFACE = reference("iceberg_surface");
+    @AsOf("4.0.0")
+    public static final NoiseParameters ICE_CAVE_GRADIENT = reference("ice_cave_gradient");
     @AsOf("2.4.0")
     public static final NoiseParameters SULFUR_CAVE_GRADIENT = reference("sulfur_cave_gradient");
     @AsOf("2.4.0")

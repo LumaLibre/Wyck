@@ -184,6 +184,7 @@ public interface VerticalAnchor extends Wrapper {
     static BelowTop top() {
         return BelowTop.TOP;
     }
+
     /**
      * Reads a Minecraft vertical anchor into a wrapper.
      * @param minecraftVerticalAnchor the vertical anchor to read
@@ -193,8 +194,19 @@ public interface VerticalAnchor extends Wrapper {
     @AsOf("3.3.0")
     static VerticalAnchor decode(Object minecraftVerticalAnchor) {
         record Holder() {
-            static final Decoder<VerticalAnchor> DECODER = Decoder.create("dev.wyck.decode.worldgen.heightproviders.VerticalAnchorDecoders");
+            static final Decoder<VerticalAnchor> DECODER = Decoder.create("dev.wyck.*?.decode.worldgen.heightproviders.VerticalAnchorDecoders");
         }
         return Holder.DECODER.decode(minecraftVerticalAnchor);
+    }
+
+    /**
+     * Creates a vertical anchor relative to sea level.
+     * @param offset the number of blocks above sea level, or a negative value for blocks below it
+     * @return a vertical anchor at the given offset from sea level
+     * @since 4.0.0
+     */
+    @AsOf("4.0.0")
+    static RelativeToSeaLevel relativeToSeaLevel(int offset) {
+        return RelativeToSeaLevel.of(offset);
     }
 }

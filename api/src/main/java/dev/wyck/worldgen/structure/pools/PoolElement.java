@@ -7,12 +7,14 @@ import dev.wyck.worldgen.structure.pools.elements.FeaturePoolElement;
 import dev.wyck.worldgen.structure.pools.elements.LegacySinglePoolElement;
 import dev.wyck.worldgen.structure.pools.elements.ListPoolElement;
 import dev.wyck.worldgen.structure.pools.elements.SinglePoolElement;
+import dev.wyck.worldgen.structure.templatesystem.CornerConstraint;
 import dev.wyck.worldgen.structure.templatesystem.StructureTemplate;
 import dev.wyck.wrapper.Wrapper;
 import dev.wyck.wrapper.decode.Decoder;
 import org.jspecify.annotations.NullMarked;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * One piece a {@link TemplatePool} can place.
@@ -33,6 +35,16 @@ public interface PoolElement extends Wrapper {
      */
     @AsOf("3.4.0")
     Projection projection();
+
+    /**
+     * Gets this piece's placement constraint. Minecraft 26.3 ignores it during conversion.
+     * @return the configured corner constraint, if present
+     * @since 4.0.0
+     */
+    @AsOf("4.0.0")
+    default Optional<CornerConstraint> cornerConstraint() {
+        return Optional.empty();
+    }
 
     /**
      * Places a structure template, rigidly.
@@ -69,6 +81,19 @@ public interface PoolElement extends Wrapper {
     }
 
     /**
+     * Creates a list element with a corner constraint on Minecraft 26.4 or later.
+     * @param projection how the piece is fitted to the terrain
+     * @param elements the elements to place
+     * @param cornerConstraint the placement constraint, ignored on 26.3
+     * @return the list element
+     * @since 4.0.0
+     */
+    @AsOf("4.0.0")
+    static ListPoolElement list(Projection projection, List<PoolElement> elements, CornerConstraint cornerConstraint) {
+        return ListPoolElement.of(projection, elements, cornerConstraint);
+    }
+
+    /**
      * Places a placed feature rather than a template.
      * @param projection how the feature is fitted to the terrain
      * @param feature the feature to place
@@ -78,6 +103,19 @@ public interface PoolElement extends Wrapper {
     @AsOf("3.4.0")
     static FeaturePoolElement feature(Projection projection, PlacedFeature feature) {
         return FeaturePoolElement.of(projection, feature);
+    }
+
+    /**
+     * Creates a feature element with a corner constraint on Minecraft 26.4 or later.
+     * @param projection how the piece is fitted to the terrain
+     * @param feature the feature to place
+     * @param cornerConstraint the placement constraint, ignored on 26.3
+     * @return the feature element
+     * @since 4.0.0
+     */
+    @AsOf("4.0.0")
+    static FeaturePoolElement feature(Projection projection, PlacedFeature feature, CornerConstraint cornerConstraint) {
+        return FeaturePoolElement.of(projection, feature, cornerConstraint);
     }
 
     /**
@@ -99,7 +137,7 @@ public interface PoolElement extends Wrapper {
     @AsOf("3.4.0")
     static PoolElement decode(Object minecraftElement) {
         record Holder() {
-            static final Decoder<PoolElement> DECODER = Decoder.create("dev.wyck.decode.worldgen.structure.pools.PoolElementDecoders");
+            static final Decoder<PoolElement> DECODER = Decoder.create("dev.wyck.*?.decode.worldgen.structure.pools.PoolElementDecoders");
         }
         return Holder.DECODER.decode(minecraftElement);
     }

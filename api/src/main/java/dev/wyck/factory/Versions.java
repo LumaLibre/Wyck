@@ -20,7 +20,8 @@ public enum Versions {
     V1_21_11(Version.of(Version.Type.UNSUPPORTED, "v1_21_11", "1.21.11")),
     V26_1(Version.of(Version.Type.UNSUPPORTED, "v26_1", "26.1", "26.1.1", "26.1.2")),
     V26_2(Version.of(Version.Type.UNSUPPORTED, "v26_2", "26.2")),
-    V26_3(Version.of(Version.Type.SUPPORTED, "v26_3", "26.3"));
+    V26_3(Version.of(Version.Type.SUPPORTED, "v26_3", "26.3")),
+    V26_4(Version.of(Version.Type.SUPPORTED, "v26_4", "26.4"));
 
     public static final Version ACTIVE = active();
 

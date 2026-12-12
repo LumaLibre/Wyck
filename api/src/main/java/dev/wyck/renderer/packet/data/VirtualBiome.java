@@ -9,6 +9,7 @@ import dev.wyck.keys.ResourceKey;
 import dev.wyck.misc.BiomePosition;
 import dev.wyck.misc.ChunkLocation;
 import dev.wyck.renderer.packet.PacketHandler;
+import dev.wyck.renderer.packet.handlers.NativeChunkPacketHandler;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.jspecify.annotations.NullMarked;
@@ -33,8 +34,8 @@ import java.util.function.BiPredicate;
  *   <li>{@link #biomeCondition()}: optional, biome-aware refinement
  *       ({@code (player, snapshotChunkData)}). Evaluated <em>after</em> decoding, only for chunks
  *       that passed the spatial gate. May be {@code null}, in which case it always passes.</li>
- *   <li>{@link #positionCondition()}: optional, quart-resolution refinement evaluated for every
- *       biome cell after the chunk-level conditions pass.</li>
+ *   <li>{@link #positionCondition()}: optional refinement sampled at the configured
+ *       {@link #resolution()} after the chunk-level conditions pass.</li>
  *   <li>{@link #wholeChunkCondition()}: optional, names the chunks this biome covers in full
  *       ({@code (player, chunkLocation)}), letting the renderer skip the cell pass for them.</li>
  * </ul>
@@ -53,6 +54,7 @@ public final class VirtualBiome {
     private final @Nullable BiPredicate<Player, SnapshotChunkData> biomeCondition;
     private final @Nullable BiPredicate<Player, BiomePosition> positionCondition;
     private final @Nullable BiPredicate<Player, ChunkLocation> wholeChunkCondition;
+    private final BiomeResolution resolution;
     private final PacketHandler.Priority priority;
 
     /**
@@ -98,6 +100,39 @@ public final class VirtualBiome {
         @Nullable BiPredicate<Player, ChunkLocation> wholeChunkCondition,
         PacketHandler.Priority priority
     ) {
+        this(biomeResourceKey, blockReplacements, conditional, biomeCondition, positionCondition, wholeChunkCondition,
+            BiomeResolution.NATIVE, priority);
+    }
+
+    /**
+     * Creates a virtual biome with an explicit sampling resolution.
+     * @param biomeResourceKey the biome to render
+     * @param blockReplacements the client-side block replacements
+     * @param conditional the inexpensive chunk-level condition
+     * @param biomeCondition the condition evaluated against decoded chunk data
+     * @param positionCondition the condition evaluated at the chosen resolution
+     * @param wholeChunkCondition the condition declaring a chunk uniformly covered
+     * @param resolution the sampling resolution for the position condition
+     * @param priority the priority used when multiple biomes match
+     * @throws IllegalArgumentException if the server cannot store block-accurate biomes
+     *         and {@link BiomeResolution#BLOCK} was requested
+     * @since 4.0.0
+     */
+    @AsOf("4.0.0")
+    public VirtualBiome(
+        ResourceKey biomeResourceKey,
+        List<BlockReplacement> blockReplacements,
+        BiPredicate<Player, ChunkLocation> conditional,
+        @Nullable BiPredicate<Player, SnapshotChunkData> biomeCondition,
+        @Nullable BiPredicate<Player, BiomePosition> positionCondition,
+        @Nullable BiPredicate<Player, ChunkLocation> wholeChunkCondition,
+        BiomeResolution resolution,
+        PacketHandler.Priority priority
+    ) {
+        if (resolution == BiomeResolution.BLOCK && NativeChunkPacketHandler.instance().biomeCellSize() != 1) {
+            throw new IllegalArgumentException("Cannot use BLOCK resolution on a server that does not store block-accurate biomes");
+        }
+        this.resolution = resolution;
         this.biomeResourceKey = biomeResourceKey;
         this.blockReplacements = blockReplacements;
         this.conditional = conditional;
@@ -168,7 +203,17 @@ public final class VirtualBiome {
     }
 
     /**
-     * Gets the quart-resolution refinement evaluated for every biome cell.
+     * Gets the resolution used to sample the position condition.
+     * @return the configured resolution, defaulting to {@link BiomeResolution#NATIVE}
+     * @since 4.0.0
+     */
+    @AsOf("4.0.0")
+    public BiomeResolution resolution() {
+        return this.resolution;
+    }
+
+    /**
+     * Gets the position condition sampled at the configured {@link #resolution()}.
      * @return the position condition, or null if the whole chunk is affected
      * @since 3.3.0
      */
@@ -240,9 +285,16 @@ public final class VirtualBiome {
 
     @Override
     public String toString() {
-        return "VirtualBiome[biomeResourceKey=" + biomeResourceKey
-            + ", blockReplacements=" + blockReplacements
-            + ", priority=" + priority + ']';
+        return "VirtualBiome{" +
+                "biomeResourceKey=" + biomeResourceKey +
+                ", blockReplacements=" + blockReplacements +
+                ", conditional=" + conditional +
+                ", biomeCondition=" + biomeCondition +
+                ", positionCondition=" + positionCondition +
+                ", wholeChunkCondition=" + wholeChunkCondition +
+                ", resolution=" + resolution +
+                ", priority=" + priority +
+                '}';
     }
 
     /**
@@ -269,6 +321,7 @@ public final class VirtualBiome {
         private @Nullable BiPredicate<Player, SnapshotChunkData> biomeCondition = null;
         private @Nullable BiPredicate<Player, BiomePosition> positionCondition = null;
         private @Nullable BiPredicate<Player, ChunkLocation> wholeChunkCondition = null;
+        private BiomeResolution resolution = BiomeResolution.NATIVE;
         private PacketHandler.Priority priority = PacketHandler.Priority.NORMAL;
 
         public Builder() {}
@@ -280,6 +333,7 @@ public final class VirtualBiome {
             this.biomeCondition = other.biomeCondition();
             this.positionCondition = other.positionCondition();
             this.wholeChunkCondition = other.wholeChunkCondition();
+            this.resolution = other.resolution();
             this.priority = other.priority();
         }
 
@@ -338,7 +392,19 @@ public final class VirtualBiome {
         }
 
         /**
-         * Sets the condition evaluated for every biome cell in a matching chunk.
+         * Sets how often the position condition runs. The default is {@link BiomeResolution#NATIVE}.
+         * @param resolution the sampling resolution
+         * @return this builder
+         * @since 4.0.0
+         */
+        @AsOf("4.0.0")
+        public Builder resolution(BiomeResolution resolution) {
+            this.resolution = resolution;
+            return this;
+        }
+
+        /**
+         * Sets the condition sampled at the configured {@link #resolution(BiomeResolution)}.
          * @param positionCondition the position condition, or null to affect the whole chunk
          * @return this builder
          * @since 3.3.0
@@ -370,7 +436,7 @@ public final class VirtualBiome {
         @AsOf("0.0.6")
         public VirtualBiome build() {
             Preconditions.checkNotNull(biomeResourceKey, "biome cannot be null");
-            return new VirtualBiome(biomeResourceKey, blockReplacements, conditional, biomeCondition, positionCondition, wholeChunkCondition, priority);
+            return new VirtualBiome(biomeResourceKey, blockReplacements, conditional, biomeCondition, positionCondition, wholeChunkCondition, resolution, priority);
         }
     }
 }

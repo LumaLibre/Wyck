@@ -8,7 +8,7 @@ import dev.wyck.wrapper.decode.Decoder;
 import org.jspecify.annotations.NullMarked;
 
 /**
- * The density-function routes used by Minecraft 26.3 terrain generation.
+ * The density-function routes used by Minecraft terrain generation.
  * Aquifer density functions are represented separately by {@link AquiferSettings}.
  *
  * @since 2.4.0

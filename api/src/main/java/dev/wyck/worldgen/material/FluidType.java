@@ -24,13 +24,15 @@ import org.jspecify.annotations.NullMarked;
  */
 @NullMarked
 @AsOf("2.3.0")
-@Generated("2026-09-19T08:19:43.865488Z")
+@Generated("2026-12-12T09:06:36.558725Z")
 public enum FluidType implements WrappedConstant<FluidType> {
     EMPTY("empty"),
-    FLOWING_WATER("flowing_water"),
     WATER("water"),
-    FLOWING_LAVA("flowing_lava"),
-    LAVA("lava");
+    LAVA("lava"),
+    @AsOf("2.3.0")
+    FLOWING_WATER("flowing_water"),
+    @AsOf("2.3.0")
+    FLOWING_LAVA("flowing_lava");
 
     public static final RegisteredConstantTranslator<FluidType> TRANSLATOR = RegisteredConstantTranslator.of(RegistryId.FLUID, FluidType::resourceKey, FluidType.values());
 

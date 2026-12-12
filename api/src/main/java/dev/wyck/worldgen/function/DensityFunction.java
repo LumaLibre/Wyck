@@ -540,7 +540,7 @@ public interface DensityFunction extends Wrapper, Keyed {
     @AsOf("3.3.0")
     static DensityFunction decode(Object minecraftDensityFunction) {
         record Holder() {
-            static final Decoder<DensityFunction> DECODER = Decoder.create("dev.wyck.decode.worldgen.function.DensityFunctionDecoders");
+            static final Decoder<DensityFunction> DECODER = Decoder.create("dev.wyck.*?.decode.worldgen.function.DensityFunctionDecoders");
         }
         return Holder.DECODER.decode(minecraftDensityFunction);
     }

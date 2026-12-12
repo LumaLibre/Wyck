@@ -1,6 +1,8 @@
 package dev.wyck.worldgen.material;
 
 import com.google.common.base.Preconditions;
+import net.minecraft.world.level.material.FlowingFluid;
+import net.minecraft.world.level.material.Fluid;
 import org.jetbrains.annotations.ApiStatus;
 import org.jspecify.annotations.NullMarked;
 
@@ -26,14 +28,18 @@ public record FluidStateImpl(
 
     @Override
     public Object toMinecraft() {
-        net.minecraft.world.level.material.Fluid resolved = this.fluid.toNms();
-        Preconditions.checkNotNull(resolved, "Fluid '" + this.fluid.resourceKey() + "' does not resolve in the fluid registry");
-
-        if (resolved instanceof net.minecraft.world.level.material.FlowingFluid flowing) {
-            return this.isSource
-                ? flowing.getSource(this.falling)
-                : flowing.getFlowing(this.amount, this.falling);
+        Fluid resolved = baseType(fluid).toNms();
+        if (resolved instanceof FlowingFluid flowing) {
+            return isSource ? flowing.getSource() : flowing.getFlowing(amount);
         }
         return resolved.defaultFluidState();
+    }
+
+    public static FluidType baseType(FluidType type) {
+        return switch (type) {
+            case FLOWING_LAVA -> FluidType.LAVA;
+            case FLOWING_WATER -> FluidType.WATER;
+            default -> type;
+        };
     }
 }

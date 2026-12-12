@@ -9,7 +9,7 @@ import java.util.Random;
 
 /**
  * The mask-only output context supplied to a {@link CustomCarver}.
- * Minecraft 26.3 owns the block and fluid states produced for carved positions.
+ * Minecraft owns the block and fluid states produced for carved positions.
  *
  * @param <C> the custom carver configuration type
  * @since 4.0.0

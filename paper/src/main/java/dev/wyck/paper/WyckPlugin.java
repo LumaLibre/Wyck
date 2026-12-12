@@ -5,6 +5,7 @@ import dev.faststats.data.Metric;
 import dev.wyck.Wyck;
 import dev.wyck.annotations.AsOf;
 import dev.wyck.annotations.WireFactory;
+import dev.wyck.factory.WireProvider;
 import dev.wyck.keys.KeyChains;
 import dev.wyck.paper.configs.WyckPluginConfig;
 import dev.wyck.paper.renderer.packet.PacketHandlerFactoryPluginImpl;
@@ -14,8 +15,10 @@ import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.ApiStatus;
 import org.jspecify.annotations.NonNull;
 import org.spongepowered.configurate.CommentedConfigurationNode;
-import org.spongepowered.configurate.yaml.NodeStyle;
-import org.spongepowered.configurate.yaml.YamlConfigurationLoader;
+import org.spongepowered.configurate.loader.ConfigurationLoader;
+
+import java.nio.file.Path;
+import java.util.function.Function;
 
 @WireFactory
 @AsOf("2.1.0")
@@ -33,12 +36,9 @@ public final class WyckPlugin extends JavaPlugin implements Wyck {
     public WyckPlugin() {
         WyckPluginConfig loaded;
         try {
-            YamlConfigurationLoader loader = YamlConfigurationLoader.builder()
-                .path(getDataPath().resolve(CONFIG_FILE))
-                .nodeStyle(NodeStyle.BLOCK)
-                .indent(2)
-                .build();
-
+            WireProvider<Function<Path, ConfigurationLoader<CommentedConfigurationNode>>> settings =
+                WireProvider.create("dev.wyck.*?.paper.configs.SettingsLoader");
+            var loader = settings.get().apply(getDataPath().resolve(CONFIG_FILE));
             CommentedConfigurationNode root = loader.load();
             loaded = root.get(WyckPluginConfig.class, new WyckPluginConfig());
 

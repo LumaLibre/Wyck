@@ -22,7 +22,7 @@ import org.jspecify.annotations.NullMarked;
  */
 @NullMarked
 @AsOf("2.3.0")
-@Generated("2026-09-19T08:19:43.839109Z")
+@Generated("2026-12-12T09:06:36.522706Z")
 public final class PlacedFeatures {
     // From: AquaticPlacements
     @AsOf("2.3.0")
@@ -63,8 +63,12 @@ public final class PlacedFeatures {
     public static final PlacedFeature DRIPSTONE_CLUSTER = reference("dripstone_cluster");
     @AsOf("2.4.0")
     public static final PlacedFeature SULFUR_SPIKE_CLUSTER = reference("sulfur_spike_cluster");
+    @AsOf("4.0.0")
+    public static final PlacedFeature ICICLE_CLUSTER = reference("icicle_cluster");
     @AsOf("2.3.0")
     public static final PlacedFeature LARGE_DRIPSTONE = reference("large_dripstone");
+    @AsOf("4.0.0")
+    public static final PlacedFeature LARGE_ICICLE = reference("large_icicle");
     @AsOf("2.3.0")
     public static final PlacedFeature POINTED_DRIPSTONE = reference("pointed_dripstone");
     @AsOf("2.4.0")
@@ -91,6 +95,12 @@ public final class PlacedFeatures {
     public static final PlacedFeature CLASSIC_VINES = reference("classic_vines_cave_feature");
     @AsOf("2.3.0")
     public static final PlacedFeature AMETHYST_GEODE = reference("amethyst_geode");
+    @AsOf("4.0.0")
+    public static final PlacedFeature SNOW_LAYERS = reference("snow_layers");
+    @AsOf("4.0.0")
+    public static final PlacedFeature ICE_CRYSTALS = reference("ice_crystals");
+    @AsOf("4.0.0")
+    public static final PlacedFeature ICE_CREVASSE = reference("ice_crevasse");
     @AsOf("2.3.0")
     public static final PlacedFeature SCULK_PATCH_DEEP_DARK = reference("sculk_patch_deep_dark");
     @AsOf("2.3.0")
@@ -273,6 +283,48 @@ public final class PlacedFeatures {
     public static final PlacedFeature ORE_COPPER_LARGE = reference("ore_copper_large");
     @AsOf("2.3.0")
     public static final PlacedFeature ORE_CLAY = reference("ore_clay");
+    @AsOf("4.0.0")
+    public static final PlacedFeature ICE_CAVE_ORE_COAL_UPPER = reference("ice_cave_ore_coal_upper");
+    @AsOf("4.0.0")
+    public static final PlacedFeature ICE_CAVE_ORE_COAL_LOWER = reference("ice_cave_ore_coal_lower");
+    @AsOf("4.0.0")
+    public static final PlacedFeature ICE_CAVE_ORE_COPPER = reference("ice_cave_ore_copper");
+    @AsOf("4.0.0")
+    public static final PlacedFeature ICE_CAVE_ORE_DIAMOND = reference("ice_cave_ore_diamond");
+    @AsOf("4.0.0")
+    public static final PlacedFeature ICE_CAVE_ORE_DIAMOND_MEDIUM = reference("ice_cave_ore_diamond_medium");
+    @AsOf("4.0.0")
+    public static final PlacedFeature ICE_CAVE_ORE_DIAMOND_LARGE = reference("ice_cave_ore_diamond_large");
+    @AsOf("4.0.0")
+    public static final PlacedFeature ICE_CAVE_ORE_DIAMOND_BURIED = reference("ice_cave_ore_diamond_buried");
+    @AsOf("4.0.0")
+    public static final PlacedFeature ICE_CAVE_ORE_IRON_UPPER = reference("ice_cave_ore_iron_upper");
+    @AsOf("4.0.0")
+    public static final PlacedFeature ICE_CAVE_ORE_IRON_MIDDLE = reference("ice_cave_ore_iron_middle");
+    @AsOf("4.0.0")
+    public static final PlacedFeature ICE_CAVE_ORE_IRON_SMALL = reference("ice_cave_ore_iron_small");
+    @AsOf("4.0.0")
+    public static final PlacedFeature ICE_CAVE_ORE_GOLD = reference("ice_cave_ore_gold");
+    @AsOf("4.0.0")
+    public static final PlacedFeature ICE_CAVE_ORE_GOLD_LOWER = reference("ice_cave_ore_gold_lower");
+    @AsOf("4.0.0")
+    public static final PlacedFeature ICE_CAVE_ORE_LAPIS = reference("ice_cave_ore_lapis");
+    @AsOf("4.0.0")
+    public static final PlacedFeature ICE_CAVE_ORE_LAPIS_BURIED = reference("ice_cave_ore_lapis_buried");
+    @AsOf("4.0.0")
+    public static final PlacedFeature ICE_CAVE_ORE_REDSTONE = reference("ice_cave_ore_redstone");
+    @AsOf("4.0.0")
+    public static final PlacedFeature ICE_CAVE_ORE_REDSTONE_LOWER = reference("ice_cave_ore_redstone_lower");
+    @AsOf("4.0.0")
+    public static final PlacedFeature ICE_CAVE_ORE_ANDESITE_UPPER = reference("ice_cave_ore_andesite_upper");
+    @AsOf("4.0.0")
+    public static final PlacedFeature ICE_CAVE_ORE_ANDESITE_LOWER = reference("ice_cave_ore_andesite_lower");
+    @AsOf("4.0.0")
+    public static final PlacedFeature ICE_CAVE_ORE_DIORITE_UPPER = reference("ice_cave_ore_diorite_upper");
+    @AsOf("4.0.0")
+    public static final PlacedFeature ICE_CAVE_ORE_DIORITE_LOWER = reference("ice_cave_ore_diorite_lower");
+    @AsOf("4.0.0")
+    public static final PlacedFeature ICE_CAVE_ORE_GRAVEL = reference("ice_cave_ore_gravel");
 
     // From: TreePlacements
     @AsOf("2.3.0")

@@ -9,9 +9,12 @@ import dev.wyck.worldgen.noise.NoiseRouter;
 import dev.wyck.worldgen.noise.NoiseSettings;
 import dev.wyck.worldgen.noise.SpawnTargetPoint;
 import dev.wyck.worldgen.surface.SurfaceRule;
+import dev.wyck.wrapper.Wrapper;
 import net.minecraft.core.Holder;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings.DebugFunctions;
+import net.minecraft.world.level.levelgen.material.rule.BlockRule;
 import net.minecraft.world.level.levelgen.material.rule.MaterialRule;
+import net.minecraft.world.level.levelgen.material.rule.SequenceRule;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.craftbukkit.block.data.CraftBlockData;
 import org.jetbrains.annotations.ApiStatus;
@@ -39,20 +42,22 @@ public record NoiseGeneratorSettingsImpl(
     private static final Lazy<WyckRegistry> REGISTRY = WyckRegistry.lazy(RegistryId.NOISE_SETTINGS);
 
     @Override
-    @SuppressWarnings({"rawtypes", "unchecked"})
     public Object toMinecraft() {
-        Optional minecraftAquifers = aquifers.map(AquiferSettings::toMinecraft);
         MaterialRule materialRule = surfaceRule.asHandle();
+        var block = ((CraftBlockData) defaultBlock).getState();
+        // Minecraft parity
+        if (!block.isAir()) {
+            materialRule = new SequenceRule(List.of(materialRule, new BlockRule(block)));
+        }
         return new net.minecraft.world.level.levelgen.NoiseGeneratorSettings(
             noiseSettings.asHandle(),
-            ((CraftBlockData) defaultBlock).getState(),
             ((CraftBlockData) defaultFluid).getState(),
             noiseRouter.asHandle(),
             Holder.direct(materialRule),
             spawnTarget.stream().map(SpawnTargetPoint::<net.minecraft.world.level.levelgen.SpawnTargetPoint>asHandle).toList(),
             seaLevel,
             disableMobGeneration,
-            minecraftAquifers,
+            aquifers.map(Wrapper::asHandle),
             useLegacyRandomSource,
             DebugFunctions.EMPTY // TODO: implement
         );

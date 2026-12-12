@@ -22,7 +22,7 @@ public interface FixedPlacement extends PlacementModifier {
 
     /**
      * A list of all placement positions.
-     * This can be empty.
+     * This cannot be empty on MC 26.4+.
      * @return the list of positions
      * @since 3.0.0
      */
@@ -48,7 +48,7 @@ public interface FixedPlacement extends PlacementModifier {
     @AsOf("3.0.0")
     static FixedPlacement of(List<BlockVector> positions) {
         record Holder() {
-            static final ConstructWireProvider<FixedPlacement> WIRE = ConstructWireProvider.create("dev.wyck.worldgen.placement.FixedPlacementImpl");
+            static final ConstructWireProvider<FixedPlacement> WIRE = ConstructWireProvider.create("dev.wyck.*?.worldgen.placement.FixedPlacementImpl");
         }
         return Holder.WIRE.construct(positions);
     }

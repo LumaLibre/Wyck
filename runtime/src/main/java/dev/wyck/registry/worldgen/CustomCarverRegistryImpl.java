@@ -20,7 +20,7 @@ public final class CustomCarverRegistryImpl implements CustomCarverRegistry {
     @Override
     @SuppressWarnings({"rawtypes", "unchecked"})
     public void register(ResourceKey key, CustomCarver<?> carver) {
-        CustomCarverBridge<?> bridge = new CustomCarverBridge((CustomCarver) carver, carver.newConfig());
+        CustomCarverBridge<?> bridge = CustomCarverBridge.create((CustomCarver) carver, carver.newConfig());
         this.carverRegistry.get().register(key, bridge);
     }
 }

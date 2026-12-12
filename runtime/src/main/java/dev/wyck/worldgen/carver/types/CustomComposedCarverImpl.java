@@ -15,7 +15,7 @@ public record CustomComposedCarverImpl<C>(
 
     @Override
     public Object toMinecraft() {
-        return net.minecraft.core.Holder.direct(new CustomCarverBridge<>(carver, config));
+        return net.minecraft.core.Holder.direct(CustomCarverBridge.create(carver, config));
     }
 
     @Override

@@ -4,9 +4,11 @@ import dev.wyck.annotations.AsOf;
 import dev.wyck.biome.Biome;
 import dev.wyck.keys.ResourceKey;
 import dev.wyck.misc.ChunkLocation;
+import dev.wyck.renderer.packet.data.BiomeResolution;
 import dev.wyck.renderer.packet.data.SnapshotChunkData;
 import dev.wyck.renderer.packet.data.VirtualBiome;
 import dev.wyck.misc.BiomePosition;
+import dev.wyck.renderer.packet.handlers.NativeChunkPacketHandler;
 import org.bukkit.entity.Player;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
@@ -161,8 +163,8 @@ public class VirtualBiomeCollector {
         }
 
         ChunkLocation location = ChunkLocation.fromBlockCoords(blockX, blockZ);
-        // Built only if some candidate actually asks for it; deriving it needs a world lookup.
-        BiomePosition position = null;
+        BiomePosition block = null;
+        BiomePosition quart = null;
 
         for (VirtualBiome phony : snapshot) {
             if (!phony.conditional().test(player, location)) {
@@ -170,12 +172,13 @@ public class VirtualBiomeCollector {
             }
             BiPredicate<Player, BiomePosition> condition = phony.positionCondition();
             if (condition != null) {
-                if (position == null) {
-                    position = BiomePosition.fromBlock(
-                        location, player.getWorld().getMinHeight() >> 2, blockX, blockY, blockZ
-                    );
+                boolean coarse = samplesQuarts(phony);
+                if (coarse && quart == null) {
+                    quart = quartOrigin(location, player.getWorld().getMinHeight(), blockX, blockY, blockZ);
+                } else if (!coarse && block == null) {
+                    block = new BiomePosition(location, blockX, blockY, blockZ, blockY - player.getWorld().getMinHeight());
                 }
-                if (!condition.test(player, position)) {
+                if (!condition.test(player, coarse ? quart : block)) {
                     continue;
                 }
             }
@@ -184,62 +187,106 @@ public class VirtualBiomeCollector {
         return null;
     }
 
-    // TODO: javadoc
+    private static boolean samplesQuarts(VirtualBiome biome) {
+        return biome.resolution() == BiomeResolution.QUART || NativeChunkPacketHandler.instance().biomeCellSize() == 4;
+    }
+
+    private static BiomePosition quartOrigin(ChunkLocation chunk, int minY, int x, int y, int z) {
+        int bottom = y & ~3;
+        return new BiomePosition(chunk, x & ~3, bottom, z & ~3, bottom - minY);
+    }
+
+    /**
+     * Prepares a resolver for a batch of block updates in one chunk.
+     * @param player the player receiving the updates
+     * @param chunkLocation the chunk containing the updates
+     * @return the resolver, or null if no virtual biome applies to this chunk
+     * @since 3.4.0
+     */
     @AsOf("3.4.0")
     public @Nullable BlockResolver blockResolverFor(Player player, ChunkLocation chunkLocation) {
         VirtualBiome[] candidates = spatialCandidates(player, chunkLocation);
         if (candidates.length == 0) {
             return null;
         }
-        return new BlockResolver(candidates, player, chunkLocation, player.getWorld().getMinHeight() >> 2);
+        return new BlockResolver(candidates, player, chunkLocation, player.getWorld().getMinHeight());
     }
 
-    // TODO: javadoc
+    /**
+     * Evaluates each biome at its own resolution in priority order for a single chunk.
+     * @since 3.4.0
+     */
     @AsOf("3.4.0")
     public static final class BlockResolver {
 
         private final VirtualBiome[] candidates;
         private final Player player;
         private final ChunkLocation chunkLocation;
-        private final int minQuartY;
-        private final boolean positionDependent;
+        private final int minY;
+        private final boolean[] quartSampling;
+        private byte @Nullable [] quartResults;
+        private int cachedSection = Integer.MIN_VALUE;
 
-        private int lastQuartX = Integer.MIN_VALUE;
-        private int lastQuartY;
-        private int lastQuartZ;
-        private @Nullable VirtualBiome lastResolved;
-
-        private BlockResolver(VirtualBiome[] candidates, Player player, ChunkLocation chunkLocation, int minQuartY) {
+        private BlockResolver(VirtualBiome[] candidates, Player player, ChunkLocation chunkLocation, int minY) {
             this.candidates = candidates;
             this.player = player;
             this.chunkLocation = chunkLocation;
-            this.minQuartY = minQuartY;
-            this.positionDependent = anyPositionDependent(candidates);
+            this.minY = minY;
+            this.quartSampling = new boolean[candidates.length];
+            for (int i = 0; i < candidates.length; i++) {
+                this.quartSampling[i] = candidates[i].positionCondition() != null && samplesQuarts(candidates[i]);
+            }
         }
 
+        /**
+         * Resolves a block update at the configured resolution of each candidate.
+         * @param blockX the world block X
+         * @param blockY the world block Y
+         * @param blockZ the world block Z
+         * @return the matching virtual biome, or null if none match
+         * @since 3.4.0
+         */
         @AsOf("3.4.0")
         public @Nullable VirtualBiome resolveAt(int blockX, int blockY, int blockZ) {
-            if (!this.positionDependent) {
-                return this.candidates[0];
+            BiomePosition block = null;
+            for (int i = 0; i < candidates.length; i++) {
+                VirtualBiome candidate = candidates[i];
+                var condition = candidate.positionCondition();
+                if (condition == null) {
+                    return candidate;
+                }
+                if (quartSampling[i]) {
+                    if (matchesQuart(i, condition, blockX, blockY, blockZ)) {
+                        return candidate;
+                    }
+                    continue;
+                }
+                if (block == null) {
+                    block = new BiomePosition(chunkLocation, blockX, blockY, blockZ, blockY - minY);
+                }
+                if (condition.test(player, block)) {
+                    return candidate;
+                }
             }
+            return null;
+        }
 
-            int quartX = blockX >> 2;
-            int quartY = blockY >> 2;
-            int quartZ = blockZ >> 2;
-            if (quartX == this.lastQuartX && quartY == this.lastQuartY && quartZ == this.lastQuartZ) {
-                return this.lastResolved;
+        private boolean matchesQuart(int index, BiPredicate<Player, BiomePosition> condition, int x, int y, int z) {
+            // Cache each predicate separately. A higher-priority block condition may still win inside this cell.
+            int section = y >> 4;
+            if (quartResults == null) {
+                quartResults = new byte[candidates.length * 64];
+            } else if (section != cachedSection) {
+                Arrays.fill(quartResults, (byte) 0);
             }
-
-            BiomePosition position = BiomePosition.fromBlock(
-                this.chunkLocation, this.minQuartY, blockX, blockY, blockZ
-            );
-            VirtualBiome resolved = bestMatching(this.candidates, this.player, position);
-
-            this.lastQuartX = quartX;
-            this.lastQuartY = quartY;
-            this.lastQuartZ = quartZ;
-            this.lastResolved = resolved;
-            return resolved;
+            cachedSection = section;
+            int cell = ((y >> 2) & 3) * 16 + ((z >> 2) & 3) * 4 + ((x >> 2) & 3);
+            int slot = index * 64 + cell;
+            if (quartResults[slot] == 0) {
+                boolean matches = condition.test(player, quartOrigin(chunkLocation, minY, x, y, z));
+                quartResults[slot] = (byte) (matches ? 1 : -1);
+            }
+            return quartResults[slot] == 1;
         }
     }
 
@@ -282,7 +329,7 @@ public class VirtualBiomeCollector {
         if (!anyPositionDependent(candidates)) {
             return new ChunkWideResolver(candidates, player);
         }
-        return new PerCellResolver(candidates, player, chunkLocation, player.getWorld().getMinHeight() >> 2);
+        return new PositionResolver(candidates, player, chunkLocation, player.getWorld().getMinHeight());
     }
 
     private static boolean coversWholeChunk(VirtualBiome biome, Player player, ChunkLocation chunkLocation) {
@@ -356,16 +403,6 @@ public class VirtualBiomeCollector {
         return matched == candidates.length ? candidates : Arrays.copyOf(matches, matched);
     }
 
-    private static @Nullable VirtualBiome bestMatching(VirtualBiome[] candidates, Player player, BiomePosition position) {
-        for (VirtualBiome phony : candidates) {
-            BiPredicate<Player, BiomePosition> positionCondition = phony.positionCondition();
-            if (positionCondition == null || positionCondition.test(player, position)) {
-                return phony;
-            }
-        }
-        return null;
-    }
-
     private static int indexOf(VirtualBiome[] backing, VirtualBiome biome) {
         for (int i = 0; i < backing.length; i++) {
             if (backing[i].equals(biome)) {
@@ -394,7 +431,7 @@ public class VirtualBiomeCollector {
     private record UniformResolver(VirtualBiome biome) implements VirtualBiomeResolver {
 
         @Override
-        public @Nullable VirtualBiome resolve(SnapshotChunkData chunkData, int localQuartX, int localQuartY, int localQuartZ) {
+        public @Nullable VirtualBiome resolve(SnapshotChunkData chunkData, int localBlockX, int localBlockY, int localBlockZ) {
             return this.biome;
         }
 
@@ -418,7 +455,7 @@ public class VirtualBiomeCollector {
         }
 
         @Override
-        public @Nullable VirtualBiome resolve(SnapshotChunkData chunkData, int localQuartX, int localQuartY, int localQuartZ) {
+        public @Nullable VirtualBiome resolve(SnapshotChunkData chunkData, int localBlockX, int localBlockY, int localBlockZ) {
             if (this.resolvedFor != chunkData) {
                 VirtualBiome[] matches = biomeCandidates(this.candidates, this.player, chunkData);
                 this.resolved = matches.length == 0 ? null : matches[0];
@@ -433,36 +470,35 @@ public class VirtualBiomeCollector {
         }
     }
 
-    private static final class PerCellResolver implements VirtualBiomeResolver {
+    private static final class PositionResolver implements VirtualBiomeResolver {
 
         private final VirtualBiome[] candidates;
         private final Player player;
         private final ChunkLocation chunkLocation;
-        private final int minQuartY;
+        private final int minY;
 
         private @Nullable SnapshotChunkData preparedSnapshot;
-        private VirtualBiome[] preparedCandidates = EMPTY;
+        private @Nullable BlockResolver blocks;
 
-        PerCellResolver(VirtualBiome[] candidates, Player player, ChunkLocation chunkLocation, int minQuartY) {
+        PositionResolver(VirtualBiome[] candidates, Player player, ChunkLocation chunkLocation, int minY) {
             this.candidates = candidates;
             this.player = player;
             this.chunkLocation = chunkLocation;
-            this.minQuartY = minQuartY;
+            this.minY = minY;
         }
 
         @Override
-        public @Nullable VirtualBiome resolve(SnapshotChunkData chunkData, int localQuartX, int localQuartY, int localQuartZ) {
+        public @Nullable VirtualBiome resolve(SnapshotChunkData chunkData, int localBlockX, int localBlockY, int localBlockZ) {
             if (this.preparedSnapshot != chunkData) {
-                this.preparedCandidates = biomeCandidates(this.candidates, this.player, chunkData);
-                this.preparedSnapshot = chunkData;
+                VirtualBiome[] matches = biomeCandidates(candidates, player, chunkData);
+                blocks = matches.length == 0 ? null : new BlockResolver(matches, player, chunkLocation, minY);
+                preparedSnapshot = chunkData;
             }
-            if (this.preparedCandidates.length == 0) {
+            if (blocks == null) {
                 return null;
             }
-            BiomePosition position = BiomePosition.fromLocalQuart(
-                this.chunkLocation, this.minQuartY, localQuartX, localQuartY, localQuartZ
-            );
-            return bestMatching(this.preparedCandidates, this.player, position);
+            return blocks.resolveAt((chunkLocation.x() << 4) + localBlockX, minY + localBlockY,
+                (chunkLocation.z() << 4) + localBlockZ);
         }
     }
 }

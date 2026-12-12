@@ -27,7 +27,7 @@ public record MarkerImpl(
     public Object toMinecraft() {
         net.minecraft.world.level.levelgen.densityfunction.DensityFunction unwrapped = this.input.asHandle();
         return switch (type) {
-            case INTERPOLATED -> net.minecraft.world.level.levelgen.densityfunction.DensityFunctions.interpolated(
+            case INTERPOLATED -> net.minecraft.world.level.levelgen.densityfunction.DensityFunctions.linearUpscale(
                 unwrapped, cellSizeHorizontal, cellSizeVertical
             );
             case CACHE -> net.minecraft.world.level.levelgen.densityfunction.DensityFunctions.cache(unwrapped);

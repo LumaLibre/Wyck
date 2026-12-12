@@ -86,7 +86,7 @@ public interface Noise extends Wrapper {
     @AsOf("3.3.0")
     static NoiseGeneratorSettings decode(Object minecraftNoise) {
         record Holder() {
-            static final Decoder<NoiseGeneratorSettings> DECODER = Decoder.create("dev.wyck.decode.worldgen.noise.NoiseDecoder");
+            static final Decoder<NoiseGeneratorSettings> DECODER = Decoder.create("dev.wyck.*?.decode.worldgen.noise.NoiseDecoder");
         }
         return Holder.DECODER.decode(minecraftNoise);
     }

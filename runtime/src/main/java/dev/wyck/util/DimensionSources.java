@@ -4,7 +4,7 @@ import com.mojang.datafixers.util.Pair;
 import dev.wyck.annotations.AsOf;
 import dev.wyck.keys.ResourceKey;
 import dev.wyck.util.internal.LevelBiomeEdit;
-import dev.wyck.registry.level.RuntimeLevelStemEditor;
+import dev.wyck.registry.level.LevelStemEditor;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.biome.Biome;
@@ -29,7 +29,7 @@ import java.util.function.Function;
  * <p>
  * Only dimensions with a defined preset source can be reconstructed here. The overworld and
  * nether qualify. Custom dimensions defined by other datapacks cannot be known at discovery and
- * must use {@link RuntimeLevelStemEditor}.
+ * must use {@link LevelStemEditor}.
  */
 @NullMarked
 @AsOf("2.3.0")

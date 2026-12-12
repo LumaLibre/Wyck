@@ -24,7 +24,7 @@ import org.jspecify.annotations.NullMarked;
  */
 @NullMarked
 @AsOf("2.3.0")
-@Generated("2026-09-19T08:19:43.866655Z")
+@Generated("2026-12-12T09:06:36.559859Z")
 public enum FeatureType implements WrappedConstant<FeatureType> {
     BAMBOO("bamboo"),
     BLOCK_BLOB("block_blob"),
@@ -35,6 +35,7 @@ public enum FeatureType implements WrappedConstant<FeatureType> {
     CHORUS_PLANT("chorus_plant"),
     CORAL_CLAW("coral_claw"),
     CORAL_TREE("coral_tree"),
+    CREVASSE("crevasse"),
     DELTA_FEATURE("delta_feature"),
     DISK("disk"),
     END_GATEWAY("end_gateway"),
@@ -52,7 +53,7 @@ public enum FeatureType implements WrappedConstant<FeatureType> {
     HUGE_RED_MUSHROOM("huge_red_mushroom"),
     ICEBERG("iceberg"),
     LAKE("lake"),
-    LARGE_DRIPSTONE("large_dripstone"),
+    LARGE_SPELEOTHEM("large_speleothem"),
     MONSTER_ROOM("monster_room"),
     MULTIFACE_GROWTH("multiface_growth"),
     REPLACE_BLOBS("netherrack_replace_blobs"),
@@ -83,7 +84,9 @@ public enum FeatureType implements WrappedConstant<FeatureType> {
     VINES("vines"),
     VOID_START_PLATFORM("void_start_platform"),
     WATERLOGGED_VEGETATION_PATCH("waterlogged_vegetation_patch"),
-    WEIGHTED_RANDOM_SELECTOR("weighted_random_selector");
+    WEIGHTED_RANDOM_SELECTOR("weighted_random_selector"),
+    @AsOf("2.3.0") // MC 26.3
+    LARGE_DRIPSTONE("large_dripstone");
 
     public static final RegisteredConstantTranslator<FeatureType> TRANSLATOR = RegisteredConstantTranslator.of(RegistryId.FEATURE_TYPE, FeatureType::resourceKey, FeatureType.values());
 

@@ -42,7 +42,9 @@ public interface NoiseGeneratorSettings extends Noise, Registerable<NoiseGenerat
     NoiseSettings noiseSettings();
 
     /**
-     * The default block used for solid terrain.
+     * The fallback block for solid terrain. From 26.4 onward Wyck appends this block
+     * to the material rule. Decoding those settings returns air here and retains
+     * the full sequence in the surface rule.
      * @return the default terrain block
      * @since 2.4.0
      */
@@ -156,7 +158,7 @@ public interface NoiseGeneratorSettings extends Noise, Registerable<NoiseGenerat
         boolean useLegacyRandomSource
     ) {
         record Holder() {
-            static final ConstructWireProvider<NoiseGeneratorSettings> WIRE = ConstructWireProvider.create("dev.wyck.worldgen.noise.types.NoiseGeneratorSettingsImpl");
+            static final ConstructWireProvider<NoiseGeneratorSettings> WIRE = ConstructWireProvider.create("dev.wyck.*?.worldgen.noise.types.NoiseGeneratorSettingsImpl");
         }
         return Holder.WIRE.construct(
             Optional.ofNullable(resourceKey),

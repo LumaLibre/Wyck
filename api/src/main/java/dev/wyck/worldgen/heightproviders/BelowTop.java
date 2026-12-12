@@ -37,7 +37,7 @@ public interface BelowTop extends VerticalAnchor {
     @AsOf("3.0.0")
     static BelowTop of(int offset) {
         record Holder() {
-            static final ConstructWireProvider<BelowTop> WIRE = ConstructWireProvider.create("dev.wyck.worldgen.heightproviders.BelowTopImpl");
+            static final ConstructWireProvider<BelowTop> WIRE = ConstructWireProvider.create("dev.wyck.*?.worldgen.heightproviders.BelowTopImpl");
         }
         return Holder.WIRE.construct(offset);
     }

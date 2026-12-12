@@ -5,6 +5,7 @@ import dev.wyck.annotations.AsOf;
 import dev.wyck.factory.ConstructWireProvider;
 import dev.wyck.wrapper.decode.Decoder;
 import dev.wyck.wrapper.Wrapper;
+import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Range;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
@@ -54,6 +55,7 @@ public interface FluidState extends Wrapper {
      * @return true if the fluid in this state is falling
      * @since 3.0.0
      */
+    @ApiStatus.Obsolete // TODO: MC 26.4 removed this (annotation)
     @AsOf("3.0.0")
     boolean falling();
 
@@ -145,7 +147,7 @@ public interface FluidState extends Wrapper {
     private static FluidState create(FluidType fluid, int amount, boolean source, boolean falling) {
         record Holder() {
             static final ConstructWireProvider<FluidState> WIRE =
-                ConstructWireProvider.create("dev.wyck.worldgen.material.FluidStateImpl");
+                ConstructWireProvider.create("dev.wyck.*?.worldgen.material.FluidStateImpl");
         }
         return Holder.WIRE.construct(fluid, amount, source, falling);
     }
@@ -179,7 +181,7 @@ public interface FluidState extends Wrapper {
     @AsOf("3.3.0")
     static FluidState decode(Object minecraftState) {
         record Holder() {
-            static final Decoder<FluidState> DECODER = Decoder.create("dev.wyck.decode.worldgen.material.FluidStateDecoder");
+            static final Decoder<FluidState> DECODER = Decoder.create("dev.wyck.*?.decode.worldgen.material.FluidStateDecoder");
         }
         return Holder.DECODER.decode(minecraftState);
     }

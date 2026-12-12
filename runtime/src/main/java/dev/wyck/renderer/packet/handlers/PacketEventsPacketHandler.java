@@ -51,7 +51,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
-import static dev.wyck.renderer.packet.handlers.NativeChunkPacketHandler.CHUNK_SECTIONS;
 import static dev.wyck.renderer.packet.handlers.NativeChunkPacketHandler.CHUNK_SECTION_SIZE;
 
 
@@ -70,7 +69,6 @@ public class PacketEventsPacketHandler implements PacketHandler {
 
     // TODO: Abstract out common code
 
-    private static final int BIOME_CELLS_PER_SECTION = CHUNK_SECTIONS * CHUNK_SECTIONS * CHUNK_SECTIONS;
     private static final int[] EMPTY_STATE_IDS = new int[0];
 
     private final VirtualBiomeCollector collector;
@@ -169,6 +167,16 @@ public class PacketEventsPacketHandler implements PacketHandler {
         }
     }
 
+    // PacketEvents may expose a translated client's palette. Use the actual
+    // palette resolution instead of assuming it matches the server version.
+    private static int biomeCellSize(DataPalette biomes) {
+        return switch (biomes.paletteType.getStorageSize()) {
+            case 64 -> 4;
+            case 4096 -> 1;
+            default -> throw new IllegalArgumentException("Unexpected biome palette size " + biomes.paletteType.getStorageSize());
+        };
+    }
+
     private record RenderedBiome(int biomeId, int[] originalStateIds, int[] replacementStateIds) {
 
         boolean hasReplacements() {
@@ -204,15 +212,6 @@ public class PacketEventsPacketHandler implements PacketHandler {
                 this.cache.put(phony, cached);
             }
             return cached;
-        }
-
-        boolean replacesAnywhere(int stateId) {
-            for (RenderedBiome rendered : this.cache.values()) {
-                if (rendered.replacementFor(stateId) >= 0) {
-                    return true;
-                }
-            }
-            return false;
         }
 
         @SuppressWarnings("PatternValidation")
@@ -330,9 +329,10 @@ public class PacketEventsPacketHandler implements PacketHandler {
                     continue;
                 }
                 DataPalette biomes = section.getBiomeData();
-                for (int x = 0; x < CHUNK_SECTIONS; x++) {
-                    for (int y = 0; y < CHUNK_SECTIONS; y++) {
-                        for (int z = 0; z < CHUNK_SECTIONS; z++) {
+                int width = CHUNK_SECTION_SIZE / biomeCellSize(biomes);
+                for (int y = 0; y < width; y++) {
+                    for (int z = 0; z < width; z++) {
+                        for (int x = 0; x < width; x++) {
                             biomes.set(x, y, z, rendered.biomeId());
                         }
                     }
@@ -340,7 +340,7 @@ public class PacketEventsPacketHandler implements PacketHandler {
                 modified = true;
 
                 if (rendered.hasReplacements() && paletteMayContain(section, rendered)) {
-                    applyReplacements(section, rendered);
+                    replaceBlocks(section, rendered, 0, 0, 0, CHUNK_SECTION_SIZE);
                 }
             }
             return modified;
@@ -352,81 +352,47 @@ public class PacketEventsPacketHandler implements PacketHandler {
             VirtualBiomeResolver resolver,
             BiomeRenderer renderer
         ) {
-            RenderedBiome[] cells = new RenderedBiome[BIOME_CELLS_PER_SECTION];
             boolean modified = false;
-
-            for (int sectionIndex = 0; sectionIndex < chunks.length; sectionIndex++) {
-                if (!(chunks[sectionIndex] instanceof Chunk_v1_18 section)) {
+            for (int index = 0; index < chunks.length; index++) {
+                if (!(chunks[index] instanceof Chunk_v1_18 section)) {
                     continue;
                 }
 
                 DataPalette biomes = section.getBiomeData();
-                int baseQuartY = sectionIndex * CHUNK_SECTIONS;
-                boolean anyReplacements = false;
-                int cell = 0;
-
-                for (int x = 0; x < CHUNK_SECTIONS; x++) {
-                    for (int y = 0; y < CHUNK_SECTIONS; y++) {
-                        for (int z = 0; z < CHUNK_SECTIONS; z++) {
-                            VirtualBiome phony = resolver.resolve(snapshot, x, baseQuartY + y, z);
-                            if (phony == null) {
-                                cells[cell++] = null;
+                int step = biomeCellSize(biomes);
+                int baseY = index * CHUNK_SECTION_SIZE;
+                for (int y = 0; y < CHUNK_SECTION_SIZE; y += step) {
+                    for (int z = 0; z < CHUNK_SECTION_SIZE; z += step) {
+                        for (int x = 0; x < CHUNK_SECTION_SIZE; x += step) {
+                            VirtualBiome match = resolver.resolve(snapshot, x, baseY + y, z);
+                            if (match == null) {
                                 continue;
                             }
-                            RenderedBiome rendered = renderer.render(phony);
-                            cells[cell++] = rendered;
-                            biomes.set(x, y, z, rendered.biomeId());
+                            RenderedBiome rendered = renderer.render(match);
+                            biomes.set(x / step, y / step, z / step, rendered.biomeId());
+                            if (rendered.hasReplacements()) {
+                                replaceBlocks(section, rendered, x, y, z, step);
+                            }
                             modified = true;
-                            anyReplacements |= rendered.hasReplacements();
                         }
                     }
-                }
-
-                if (anyReplacements && paletteMayContain(section, renderer) && applyReplacements(section, cells)) {
-                    modified = true;
                 }
             }
             return modified;
         }
 
-        private static boolean applyReplacements(Chunk_v1_18 section, RenderedBiome rendered) {
-            boolean modified = false;
-            for (int x = 0; x < CHUNK_SECTION_SIZE; x++) {
-                for (int y = 0; y < CHUNK_SECTION_SIZE; y++) {
-                    for (int z = 0; z < CHUNK_SECTION_SIZE; z++) {
+        private static void replaceBlocks(Chunk_v1_18 section, RenderedBiome rendered,
+                                          int minX, int minY, int minZ, int size) {
+            for (int y = minY; y < minY + size; y++) {
+                for (int z = minZ; z < minZ + size; z++) {
+                    for (int x = minX; x < minX + size; x++) {
                         int replacement = rendered.replacementFor(section.getBlockId(x, y, z));
                         if (replacement >= 0) {
                             section.set(x, y, z, replacement);
-                            modified = true;
                         }
                     }
                 }
             }
-            return modified;
-        }
-
-        private static boolean applyReplacements(Chunk_v1_18 section, RenderedBiome[] cells) {
-            boolean modified = false;
-            for (int x = 0; x < CHUNK_SECTION_SIZE; x++) {
-                for (int y = 0; y < CHUNK_SECTION_SIZE; y++) {
-                    for (int z = 0; z < CHUNK_SECTION_SIZE; z++) {
-                        RenderedBiome rendered = cells[cellIndex(x >> 2, y >> 2, z >> 2)];
-                        if (rendered == null || !rendered.hasReplacements()) {
-                            continue;
-                        }
-                        int replacement = rendered.replacementFor(section.getBlockId(x, y, z));
-                        if (replacement >= 0) {
-                            section.set(x, y, z, replacement);
-                            modified = true;
-                        }
-                    }
-                }
-            }
-            return modified;
-        }
-
-        private static int cellIndex(int quartX, int quartY, int quartZ) {
-            return (quartX * CHUNK_SECTIONS + quartY) * CHUNK_SECTIONS + quartZ;
         }
 
         private static boolean paletteMayContain(Chunk_v1_18 section, RenderedBiome rendered) {
@@ -437,20 +403,6 @@ public class PacketEventsPacketHandler implements PacketHandler {
             int size = palette.size();
             for (int i = 0; i < size; i++) {
                 if (rendered.replacementFor(palette.idToState(i)) >= 0) {
-                    return true;
-                }
-            }
-            return false;
-        }
-
-        private static boolean paletteMayContain(Chunk_v1_18 section, BiomeRenderer renderer) {
-            Palette palette = section.getChunkData().palette;
-            if (palette instanceof GlobalPalette) {
-                return true;
-            }
-            int size = palette.size();
-            for (int i = 0; i < size; i++) {
-                if (renderer.replacesAnywhere(palette.idToState(i))) {
                     return true;
                 }
             }
@@ -520,12 +472,16 @@ public class PacketEventsPacketHandler implements PacketHandler {
 
             WrapperPlayServerMultiBlockChange wrapper = new WrapperPlayServerMultiBlockChange(event);
             Player player = event.getPlayer();
+            Vector3i section = wrapper.getChunkPosition();
+            VirtualBiomeCollector.BlockResolver resolver = context.collector.blockResolverFor(
+                player, ChunkLocation.of(section.getX(), section.getZ()));
+            if (resolver == null) {
+                return;
+            }
             ClientVersion clientVersion = event.getUser().getClientVersion();
             boolean modified = false;
             for (WrapperPlayServerMultiBlockChange.EncodedBlock encodedBlock : wrapper.getBlocks()) {
-                VirtualBiome override = context.collector.bestBiomeFor(
-                    player, encodedBlock.getX(), encodedBlock.getY(), encodedBlock.getZ()
-                );
+                VirtualBiome override = resolver.resolveAt(encodedBlock.getX(), encodedBlock.getY(), encodedBlock.getZ());
                 if (override == null || override.blockReplacements().isEmpty()) {
                     continue;
                 }
@@ -580,7 +536,7 @@ public class PacketEventsPacketHandler implements PacketHandler {
         public Biome centerBiome() {
             Biome c = this.center;
             if (c == null) {
-                c = resolveBiome(biomeIdAt(0, CENTER_NOISE_XZ, 0, CENTER_NOISE_XZ));
+                c = biomeAt(7, 0, 7);
                 this.center = c;
             }
             return c;
@@ -589,7 +545,7 @@ public class PacketEventsPacketHandler implements PacketHandler {
         @Override
         public Biome biomeAt(int x, int y, int z) {
             int sectionIdx = y >> 4;
-            return resolveBiome(biomeIdAt(sectionIdx, (x & 15) >> 2, (y & 15) >> 2, (z & 15) >> 2));
+            return resolveBiome(biomeIdAt(sectionIdx, x & 15, y & 15, z & 15));
         }
 
         @Override
@@ -597,12 +553,14 @@ public class PacketEventsPacketHandler implements PacketHandler {
             return Optional.empty();
         }
 
-        private int biomeIdAt(int sectionIdx, int nx, int ny, int nz) {
+        private int biomeIdAt(int sectionIdx, int x, int y, int z) {
             BaseChunk[] chunks = column.getChunks();
             if (sectionIdx < 0 || sectionIdx >= chunks.length || !(chunks[sectionIdx] instanceof Chunk_v1_18 chunk)) {
                 throw new IllegalStateException("No biome section at index " + sectionIdx + " for chunk " + location);
             }
-            return chunk.getBiomeData().get(nx, ny, nz);
+            DataPalette biomes = chunk.getBiomeData();
+            int step = biomeCellSize(biomes);
+            return biomes.get(x / step, y / step, z / step);
         }
 
         private Biome resolveBiome(int id) {

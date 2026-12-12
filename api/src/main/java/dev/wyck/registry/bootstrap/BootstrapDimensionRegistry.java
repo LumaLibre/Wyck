@@ -58,7 +58,7 @@ public interface BootstrapDimensionRegistry {
     @AsOf("3.0.0")
     static BootstrapDimensionRegistry unsafe() {
         record Holder() {
-            static final WireProvider<BootstrapDimensionRegistry> WIRE = WireProvider.create("dev.wyck.registry.bootstrap.UnsafePaperBootstrapDimensionRegistry");
+            static final WireProvider<BootstrapDimensionRegistry> WIRE = WireProvider.create("dev.wyck.*?.registry.bootstrap.UnsafePaperBootstrapDimensionRegistry");
         }
         return Holder.WIRE.getNew();
     }

@@ -57,6 +57,12 @@ val moduleSourcesJars = modulePublications.associate { publication ->
     publication.name to tasks.register<Jar>("${publication.name}SourcesJar") {
         archiveBaseName.set(publication.artifactId)
         archiveClassifier.set("sources")
+        if (publication.projectPath == ":runtime" || publication.projectPath == ":decoders") {
+            val sourceSet = if (publication.projectPath == ":runtime") "main" else "decoders"
+            project(":minecraft").subprojects.forEach { versionProject ->
+                from(versionProject.layout.projectDirectory.dir("src/$sourceSet/java"))
+            }
+        }
         val sourceProject = project(publication.projectPath)
         val main = sourceProject.extensions
             .getByType<SourceSetContainer>()
@@ -68,6 +74,9 @@ val moduleSourcesJars = modulePublications.associate { publication ->
 }
 
 val wyckVanillaSourcesJar by tasks.registering(Jar::class) {
+    project(":minecraft").subprojects.forEach { versionProject ->
+        from(versionProject.layout.projectDirectory.dir("src/main/java"))
+    }
     archiveBaseName.set("wyck-basic")
     archiveClassifier.set("sources")
     wyckVanillaProjects.forEach { path ->

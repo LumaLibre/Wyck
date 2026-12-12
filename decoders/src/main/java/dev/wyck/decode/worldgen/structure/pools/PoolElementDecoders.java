@@ -12,6 +12,7 @@ import dev.wyck.worldgen.structure.pools.elements.FeaturePoolElement;
 import dev.wyck.worldgen.structure.pools.elements.LegacySinglePoolElement;
 import dev.wyck.worldgen.structure.pools.elements.ListPoolElement;
 import dev.wyck.worldgen.structure.pools.elements.SinglePoolElement;
+import dev.wyck.worldgen.structure.templatesystem.CornerConstraint;
 import dev.wyck.worldgen.structure.templatesystem.LiquidSettings;
 import dev.wyck.worldgen.structure.templatesystem.ProcessorList;
 import dev.wyck.worldgen.structure.templatesystem.StructureTemplate;
@@ -27,24 +28,26 @@ import java.util.Optional;
 
 @NullMarked
 @ApiStatus.Internal
-public final class PoolElementDecoders extends DecoderRegistry<PoolElement, StructurePoolElement> {
+public class PoolElementDecoders extends DecoderRegistry<PoolElement, StructurePoolElement> {
 
     public PoolElementDecoders() {
         register("single_pool_element", element -> SinglePoolElement.of(
-            template(element), processors(element), projection(element), liquidSettings(element)
+            template(element), processors(element), projection(element), liquidSettings(element), cornerConstraint(element)
         ));
         register("legacy_single_pool_element", element -> LegacySinglePoolElement.of(
-            template(element), processors(element), projection(element), liquidSettings(element)
+            template(element), processors(element), projection(element), liquidSettings(element), cornerConstraint(element)
         ));
         register("list_pool_element", element -> ListPoolElement.of(
             projection(element),
             ((net.minecraft.world.level.levelgen.structure.pools.ListPoolElement) element).getElements().stream()
                 .map(PoolElement::decode)
-                .toList()
+                .toList(),
+            cornerConstraint(element)
         ));
         register("feature_pool_element", element -> FeaturePoolElement.of(
             projection(element),
-            PlacedFeature.decode(FastReflection.read(element, "feature"))
+            PlacedFeature.decode(FastReflection.read(element, "feature")),
+            cornerConstraint(element)
         ));
         register("empty_pool_element", _ -> EmptyPoolElement.INSTANCE);
     }
@@ -52,6 +55,10 @@ public final class PoolElementDecoders extends DecoderRegistry<PoolElement, Stru
     @Override
     protected ResourceKey discriminate(StructurePoolElement minecraftObject) {
         return Decoders.registryKey(BuiltInRegistries.STRUCTURE_POOL_ELEMENT, minecraftObject.getType());
+    }
+
+    protected @Nullable CornerConstraint cornerConstraint(StructurePoolElement element) {
+        return element.getCornerConstraint().map(CornerConstraint::decode).orElse(null);
     }
 
     private static Projection projection(StructurePoolElement element) {

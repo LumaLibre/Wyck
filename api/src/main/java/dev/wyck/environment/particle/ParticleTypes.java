@@ -166,7 +166,8 @@ public enum ParticleTypes implements WrappedConstant<ParticleTypes> {
     TRIAL_OMEN("trial_omen"),
     BLOCK_CRUMBLE("block_crumble", BlockParticle.class),
     FIREFLY("firefly"),
-    SULFUR_CUBE_GOO("sulfur_cube_goo");
+    SULFUR_CUBE_GOO("sulfur_cube_goo"),
+    FREEZING("freezing");
 
     public static final RegisteredConstantTranslator<ParticleTypes> TRANSLATOR = RegisteredConstantTranslator.of(RegistryId.PARTICLE_TYPE, ParticleTypes::resourceKey, ParticleTypes.values());
     private static volatile @Nullable Map<String, ParticleTypes> BY_KEY;

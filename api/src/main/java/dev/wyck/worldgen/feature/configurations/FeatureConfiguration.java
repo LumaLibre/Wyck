@@ -7,7 +7,7 @@ import dev.wyck.wrapper.Wrapper;
 import org.jspecify.annotations.NullMarked;
 
 /**
- * Common contract for Minecraft 26.3's direct feature implementations.
+ * Common contract for Minecraft's direct feature implementations.
  *
  * @since 2.3.0
  * @version 3.0.0
@@ -400,7 +400,7 @@ public interface FeatureConfiguration extends Wrapper {
     @AsOf("3.3.0")
     static FeatureConfiguration decode(Object minecraftConfiguredFeature) {
         record Holder() {
-            static final Decoder<FeatureConfiguration> DECODER = Decoder.create("dev.wyck.decode.worldgen.feature.FeatureConfigurationDecoders");
+            static final Decoder<FeatureConfiguration> DECODER = Decoder.create("dev.wyck.*?.decode.worldgen.feature.FeatureConfigurationDecoders");
         }
         return Holder.DECODER.decode(minecraftConfiguredFeature);
     }

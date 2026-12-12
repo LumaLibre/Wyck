@@ -13,7 +13,7 @@ import java.util.Random;
 import java.util.function.Supplier;
 
 /**
- * A custom implementation of Minecraft 26.3's direct, mask-only carver contract.
+ * A custom implementation of Minecraft's direct, mask-only carver contract.
  *
  * @param <C> the custom carver configuration type
  * @since 4.0.0

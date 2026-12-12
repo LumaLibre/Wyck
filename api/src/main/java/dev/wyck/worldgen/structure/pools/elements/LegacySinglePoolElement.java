@@ -4,6 +4,7 @@ import dev.wyck.annotations.AsOf;
 import dev.wyck.factory.ConstructWireProvider;
 import dev.wyck.worldgen.structure.pools.PoolElement;
 import dev.wyck.worldgen.structure.pools.Projection;
+import dev.wyck.worldgen.structure.templatesystem.CornerConstraint;
 import dev.wyck.worldgen.structure.templatesystem.LiquidSettings;
 import dev.wyck.worldgen.structure.templatesystem.ProcessorList;
 import dev.wyck.worldgen.structure.templatesystem.StructureTemplate;
@@ -68,11 +69,28 @@ public interface LegacySinglePoolElement extends PoolElement {
      */
     @AsOf("3.4.0")
     static LegacySinglePoolElement of(StructureTemplate template, ProcessorList processors, Projection projection, @Nullable LiquidSettings overrideLiquidSettings) {
+        return of(template, processors, projection, overrideLiquidSettings, null);
+    }
+
+    /**
+     * Creates a new element.
+     * @param template the template to place
+     * @param processors the processors the template is run through
+     * @param projection how the template is fitted to the terrain
+     * @param overrideLiquidSettings the waterlogging override, or null to use the structure's
+     * @param cornerConstraint the placement constraint, or null for none. Ignored on Minecraft 26.3.
+     * @return a new element
+     * @since 4.0.0
+     */
+    @AsOf("4.0.0")
+    static LegacySinglePoolElement of(StructureTemplate template, ProcessorList processors, Projection projection,
+        @Nullable LiquidSettings overrideLiquidSettings, @Nullable CornerConstraint cornerConstraint) {
         record Holder() {
             static final ConstructWireProvider<LegacySinglePoolElement> WIRE =
-                ConstructWireProvider.create("dev.wyck.worldgen.structure.pools.elements.LegacySinglePoolElementImpl");
+                ConstructWireProvider.create("dev.wyck.*?.worldgen.structure.pools.elements.LegacySinglePoolElementImpl");
         }
-        return Holder.WIRE.construct(template, processors, projection, Optional.ofNullable(overrideLiquidSettings));
+        return Holder.WIRE.construct(template, processors, projection, Optional.ofNullable(overrideLiquidSettings),
+            Optional.ofNullable(cornerConstraint));
     }
 
     /**
@@ -98,6 +116,7 @@ public interface LegacySinglePoolElement extends PoolElement {
         private ProcessorList processors = ProcessorList.EMPTY;
         private Projection projection = Projection.RIGID;
         private @Nullable LiquidSettings overrideLiquidSettings;
+        private @Nullable CornerConstraint cornerConstraint;
 
         public Builder(StructureTemplate template) {
             this.template = template;
@@ -108,6 +127,7 @@ public interface LegacySinglePoolElement extends PoolElement {
             this.processors = element.processors();
             this.projection = element.projection();
             this.overrideLiquidSettings = element.overrideLiquidSettings().orElse(null);
+            this.cornerConstraint = element.cornerConstraint().orElse(null);
         }
 
         /**
@@ -159,13 +179,25 @@ public interface LegacySinglePoolElement extends PoolElement {
         }
 
         /**
+         * Sets the corner constraint for this piece. Minecraft 26.3 ignores it.
+         * @param cornerConstraint the placement constraint, or null to clear it
+         * @return this builder
+         * @since 4.0.0
+         */
+        @AsOf("4.0.0")
+        public Builder cornerConstraint(@Nullable CornerConstraint cornerConstraint) {
+            this.cornerConstraint = cornerConstraint;
+            return this;
+        }
+
+        /**
          * Builds the element.
          * @return the element
          * @since 3.4.0
          */
         @AsOf("3.4.0")
         public LegacySinglePoolElement build() {
-            return of(template, processors, projection, overrideLiquidSettings);
+            return of(template, processors, projection, overrideLiquidSettings, cornerConstraint);
         }
     }
 }

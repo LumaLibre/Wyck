@@ -66,7 +66,7 @@ public interface Marker extends DensityFunction, Registerable<Marker> {
     @AsOf("3.0.0")
     static Marker of(@Nullable ResourceKey resourceKey, Type type, DensityFunction input, int cellSizeHorizontal, int cellSizeVertical) {
         record Holder() {
-            static final ConstructWireProvider<Marker> WIRE = ConstructWireProvider.create("dev.wyck.worldgen.function.misc.MarkerImpl");
+            static final ConstructWireProvider<Marker> WIRE = ConstructWireProvider.create("dev.wyck.*?.worldgen.function.misc.MarkerImpl");
         }
         return Holder.WIRE.construct(Optional.ofNullable(resourceKey), type, input, cellSizeHorizontal, cellSizeVertical);
     }

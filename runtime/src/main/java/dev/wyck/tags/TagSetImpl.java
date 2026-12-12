@@ -7,6 +7,10 @@ import dev.wyck.registry.internal.WyckRegistry;
 import dev.wyck.util.Either;
 import dev.wyck.util.Lazy;
 import dev.wyck.util.WorldgenConversions;
+import dev.wyck.util.internal.InternalReflectUtil;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.MappedRegistry;
+import net.minecraft.core.Registry;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.key.Keyed;
 import org.bukkit.Bukkit;
@@ -14,6 +18,7 @@ import org.jetbrains.annotations.ApiStatus;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
@@ -132,8 +137,29 @@ public final class TagSetImpl<T extends Keyed, U> implements TagSet<T> {
         }
 
         net.minecraft.tags.TagLoader.LoadResult<U> result = new net.minecraft.tags.TagLoader.LoadResult<>(nms.key(), merged);
-        nms.prepareTagReload(result).apply();
+        prepareReload(nms, result).apply();
         return this;
+    }
+
+    // Only bootstrap tags are reused by prepareTagReload. Others (including vanilla
+    // tags loaded from data packs in 26.4) would leave existing references stale.
+    private static <T> Registry.PendingTags<T> prepareReload(Registry<T> registry, net.minecraft.tags.TagLoader.LoadResult<T> result) {
+        if (!(registry instanceof MappedRegistry<T> mapped)) {
+            return registry.prepareTagReload(result);
+        }
+
+        Map<net.minecraft.tags.TagKey<T>, HolderSet.Named<T>> frozen = InternalReflectUtil.getFieldValue(mapped, "frozenTags");
+        List<net.minecraft.tags.TagKey<T>> temporary = new ArrayList<>();
+        try {
+            mapped.getTags().forEach(named -> {
+                if (frozen.putIfAbsent(named.key(), named) == null) {
+                    temporary.add(named.key());
+                }
+            });
+            return mapped.prepareTagReload(result);
+        } finally {
+            temporary.forEach(frozen::remove);
+        }
     }
 
     @Override

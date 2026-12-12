@@ -58,7 +58,7 @@ public interface MatchingFluidsPredicate extends BlockPredicate {
     @AsOf("3.0.0")
     static MatchingFluidsPredicate of(BlockVector offset, List<FluidType> fluids) {
         record Holder() {
-            static final ConstructWireProvider<MatchingFluidsPredicate> WIRE = ConstructWireProvider.create("dev.wyck.worldgen.blockpredicates.MatchingFluidsPredicateImpl");
+            static final ConstructWireProvider<MatchingFluidsPredicate> WIRE = ConstructWireProvider.create("dev.wyck.*?.worldgen.blockpredicates.MatchingFluidsPredicateImpl");
         }
         return Holder.WIRE.construct(offset, fluids);
     }

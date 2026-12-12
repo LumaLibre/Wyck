@@ -17,7 +17,7 @@ import java.util.Optional;
 
 @NullMarked
 @ApiStatus.Internal
-public final class SnapshotChunkDataImpl implements SnapshotChunkData {
+public class SnapshotChunkDataImpl implements SnapshotChunkData {
 
     private final ChunkLocation location;
     private final LevelChunkSection[] sections;
@@ -40,7 +40,7 @@ public final class SnapshotChunkDataImpl implements SnapshotChunkData {
     public Biome centerBiome() {
         Biome c = this.center;
         if (c == null) {
-            c = toBukkit(sections[0].getNoiseBiome(CENTER_NOISE_XZ, 0, CENTER_NOISE_XZ));
+            c = biomeAt(7, 0, 7);
             this.center = c;
         }
         return c;
@@ -49,7 +49,11 @@ public final class SnapshotChunkDataImpl implements SnapshotChunkData {
     @Override
     public Biome biomeAt(int x, int y, int z) {
         LevelChunkSection section = sections[y >> 4];
-        return toBukkit(section.getNoiseBiome((x & 15) >> 2, (y & 15) >> 2, (z & 15) >> 2));
+        return toBukkit(readBiome(section, x & 15, y & 15, z & 15));
+    }
+
+    protected Holder<net.minecraft.world.level.biome.Biome> readBiome(LevelChunkSection section, int x, int y, int z) {
+        return section.getBiome(x, y, z);
     }
 
     private Biome toBukkit(Holder<net.minecraft.world.level.biome.Biome> holder) {

@@ -33,7 +33,7 @@ public interface Absolute extends VerticalAnchor {
     @AsOf("3.0.0")
     static Absolute of(int y) {
         record Holder() {
-            static final ConstructWireProvider<Absolute> WIRE = ConstructWireProvider.create("dev.wyck.worldgen.heightproviders.AbsoluteImpl");
+            static final ConstructWireProvider<Absolute> WIRE = ConstructWireProvider.create("dev.wyck.*?.worldgen.heightproviders.AbsoluteImpl");
         }
         return Holder.WIRE.construct(y);
     }

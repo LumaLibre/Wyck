@@ -22,7 +22,7 @@ import org.jspecify.annotations.NullMarked;
  */
 @NullMarked
 @AsOf("3.0.0")
-@Generated("2026-09-19T08:19:43.852932Z")
+@Generated("2026-12-12T09:06:36.542498Z")
 public final class Biomes {
     // From: Biomes
     @AsOf("3.0.0")
@@ -139,6 +139,8 @@ public final class Biomes {
     public static final Biome DEEP_DARK = reference("deep_dark");
     @AsOf("3.0.0")
     public static final Biome SULFUR_CAVES = reference("sulfur_caves");
+    @AsOf("4.0.0")
+    public static final Biome ICE_CAVES = reference("ice_caves");
     @AsOf("3.0.0")
     public static final Biome NETHER_WASTES = reference("nether_wastes");
     @AsOf("3.0.0")

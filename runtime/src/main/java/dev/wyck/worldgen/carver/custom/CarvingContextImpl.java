@@ -4,7 +4,6 @@ import dev.wyck.misc.ChunkLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.CarverOutput;
-import net.minecraft.world.level.levelgen.WorldGenerationContext;
 import net.minecraft.world.level.levelgen.carver.WorldCarver;
 import org.bukkit.craftbukkit.util.RandomSourceWrapper;
 import org.jetbrains.annotations.ApiStatus;
@@ -16,16 +15,14 @@ import java.util.Random;
 @ApiStatus.Internal
 public final class CarvingContextImpl<C> implements CarvingContext<C> {
     private final C config;
-    private final WorldGenerationContext generationContext;
     private final ChunkPos target;
     private final ChunkPos source;
     private final CarverOutput output;
     private final Random random;
 
-    public CarvingContextImpl(C config, WorldGenerationContext generationContext, RandomSource random,
+    public CarvingContextImpl(C config, RandomSource random,
                               ChunkPos target, ChunkPos source, CarverOutput output) {
         this.config = config;
-        this.generationContext = generationContext;
         this.target = target;
         this.source = source;
         this.output = output;

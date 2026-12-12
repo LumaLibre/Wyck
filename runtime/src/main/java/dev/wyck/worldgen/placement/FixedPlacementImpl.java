@@ -12,6 +12,9 @@ import java.util.List;
 public record FixedPlacementImpl(@Override List<BlockVector> positions) implements FixedPlacement {
     @Override
     public Object toMinecraft() {
+        if (positions.isEmpty()) {
+            throw new IllegalArgumentException("Minecraft 26.4 requires at least one fixed placement position");
+        }
         return net.minecraft.world.level.levelgen.placement.FixedPlacement.of(
             positions.stream().map(WorldgenConversions::toBlockPos).toArray(net.minecraft.core.BlockPos[]::new)
         );

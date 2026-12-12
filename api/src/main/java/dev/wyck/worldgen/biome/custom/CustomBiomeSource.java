@@ -98,7 +98,7 @@ public abstract class CustomBiomeSource implements BiomeSource /*, TODO: Registe
     @AsOf("3.3.0")
     public final Object toMinecraft() {
         record Holder() {
-            static final ConstructWireProvider<Object> WIRE = ConstructWireProvider.create("dev.wyck.worldgen.biome.custom.CustomBiomeSourceBridge");
+            static final ConstructWireProvider<Object> WIRE = ConstructWireProvider.create("dev.wyck.*?.worldgen.biome.custom.CustomBiomeSourceImpl");
         }
         return Holder.WIRE.construct(this);
     }

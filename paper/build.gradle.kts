@@ -8,13 +8,15 @@ plugins {
     alias(libs.plugins.modrinth.minotaur)
 }
 
-val supported = listOf("26.3")
+val supported = listOf("26.3", "26.4")
 
 group = "dev.wyck.paper"
 
 dependencies {
-    paperweight.paperDevBundle(libs.versions.minecraft.v26.m3)
-    compileOnly(libs.spongepowered.configurate.yaml)
+    paperweight.paperDevBundle(libs.versions.minecraft.v26.m4)
+    compileOnly(libs.spongepowered.configurate.yaml) {
+        isTransitive = false
+    }
     implementation(libs.faststats.metrics)
     implementation(project(":runtime"))
     implementation(project(":decoders"))
@@ -50,8 +52,9 @@ paper {
     main = "dev.wyck.paper.WyckPlugin"
     bootstrapper = "dev.wyck.paper.WyckPluginBootstrap"
     version = project.version.toString()
-    authors = listOf("Jsinco", "Outspending")
-    apiVersion = "26.3"
+    authors = listOf("Jsinco")
+    contributors = listOf("Outspending")
+    apiVersion = supported.first()
     description = "Standalone Wyck plugin for Paper servers."
     website = "https://wyck.dev"
     hasOpenClassloader = true

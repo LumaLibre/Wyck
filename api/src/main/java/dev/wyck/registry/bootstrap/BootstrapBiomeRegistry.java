@@ -51,7 +51,7 @@ public interface BootstrapBiomeRegistry {
     @AsOf("2.3.0")
     static BootstrapBiomeRegistry injector() {
         record Holder() {
-            static final WireProvider<BootstrapBiomeRegistry> WIRE = WireProvider.create("dev.wyck.registry.bootstrap.UnsafePaperBootstrapBiomeRegistry");
+            static final WireProvider<BootstrapBiomeRegistry> WIRE = WireProvider.create("dev.wyck.*?.registry.bootstrap.UnsafePaperBootstrapBiomeRegistry");
         }
         return Holder.WIRE.getNew();
     }

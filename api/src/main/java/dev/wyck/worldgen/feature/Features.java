@@ -22,7 +22,7 @@ import org.jspecify.annotations.NullMarked;
  */
 @NullMarked
 @AsOf("2.3.0")
-@Generated("2026-09-19T08:19:43.814284Z")
+@Generated("2026-12-12T09:06:36.485064Z")
 public final class Features {
     // From: AquaticFeatures
     @AsOf("2.3.0")
@@ -63,8 +63,12 @@ public final class Features {
     public static final Feature DRIPSTONE_CLUSTER = reference("dripstone_cluster");
     @AsOf("2.4.0")
     public static final Feature SULFUR_SPIKE_CLUSTER = reference("sulfur_spike_cluster");
+    @AsOf("4.0.0")
+    public static final Feature ICICLE_CLUSTER = reference("icicle_cluster");
     @AsOf("2.3.0")
     public static final Feature LARGE_DRIPSTONE = reference("large_dripstone");
+    @AsOf("4.0.0")
+    public static final Feature LARGE_ICICLE = reference("large_icicle");
     @AsOf("2.3.0")
     public static final Feature POINTED_DRIPSTONE = reference("pointed_dripstone");
     @AsOf("2.4.0")
@@ -87,6 +91,12 @@ public final class Features {
     public static final Feature MOSS_PATCH = reference("moss_patch");
     @AsOf("2.3.0")
     public static final Feature MOSS_PATCH_BONEMEAL = reference("moss_patch_bonemeal");
+    @AsOf("4.0.0")
+    public static final Feature SNOW_LAYER = reference("snow_layer");
+    @AsOf("4.0.0")
+    public static final Feature ICE_CRYSTAL = reference("ice_crystal");
+    @AsOf("4.0.0")
+    public static final Feature ICE_CREVASSE = reference("ice_crevasse");
     @AsOf("2.3.0")
     public static final Feature DRIPLEAF = reference("dripleaf");
     @AsOf("2.3.0")
@@ -273,6 +283,38 @@ public final class Features {
     public static final Feature ORE_COPPER_LARGE = reference("ore_copper_large");
     @AsOf("2.3.0")
     public static final Feature ORE_CLAY = reference("ore_clay");
+    @AsOf("4.0.0")
+    public static final Feature ICE_CAVE_ORE_COAL = reference("ice_cave_ore_coal");
+    @AsOf("4.0.0")
+    public static final Feature ICE_CAVE_ORE_COAL_BURIED = reference("ice_cave_ore_coal_buried");
+    @AsOf("4.0.0")
+    public static final Feature ICE_CAVE_ORE_COPPPER_SMALL = reference("ice_cave_ore_copper_small");
+    @AsOf("4.0.0")
+    public static final Feature ICE_CAVE_ORE_DIAMOND_SMALL = reference("ice_cave_ore_diamond_small");
+    @AsOf("4.0.0")
+    public static final Feature ICE_CAVE_ORE_DIAMOND_MEDIUM = reference("ice_cave_ore_diamond_medium");
+    @AsOf("4.0.0")
+    public static final Feature ICE_CAVE_ORE_DIAMOND_LARGE = reference("ice_cave_ore_diamond_large");
+    @AsOf("4.0.0")
+    public static final Feature ICE_CAVE_ORE_DIAMOND_BURIED = reference("ice_cave_ore_diamond_buried");
+    @AsOf("4.0.0")
+    public static final Feature ICE_CAVE_ORE_IRON = reference("ice_cave_ore_iron");
+    @AsOf("4.0.0")
+    public static final Feature ICE_CAVE_ORE_IRON_SMALL = reference("ice_cave_ore_iron_small");
+    @AsOf("4.0.0")
+    public static final Feature ICE_CAVE_ORE_GOLD_BURIED = reference("ice_cave_ore_gold_buried");
+    @AsOf("4.0.0")
+    public static final Feature ICE_CAVE_ORE_LAPIS = reference("ice_cave_ore_lapis");
+    @AsOf("4.0.0")
+    public static final Feature ICE_CAVE_ORE_LAPIS_BURIED = reference("ice_cave_ore_lapis_buried");
+    @AsOf("4.0.0")
+    public static final Feature ICE_CAVE_ORE_REDSTONE = reference("ice_cave_ore_redstone");
+    @AsOf("4.0.0")
+    public static final Feature ICE_CAVE_ORE_ANDESITE = reference("ice_cave_ore_andesite");
+    @AsOf("4.0.0")
+    public static final Feature ICE_CAVE_ORE_DIORITE = reference("ice_cave_ore_diorite");
+    @AsOf("4.0.0")
+    public static final Feature ICE_CAVE_ORE_GRAVEL = reference("ice_cave_ore_gravel");
 
     // From: PileFeatures
     @AsOf("2.3.0")

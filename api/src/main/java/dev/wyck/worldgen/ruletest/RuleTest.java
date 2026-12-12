@@ -131,7 +131,7 @@ public interface RuleTest extends Wrapper {
     @AsOf("3.3.0")
     static RuleTest decode(Object minecraftRuleTest) {
         record Holder() {
-            static final Decoder<RuleTest> DECODER = Decoder.create("dev.wyck.decode.worldgen.ruletest.RuleTestDecoders");
+            static final Decoder<RuleTest> DECODER = Decoder.create("dev.wyck.*?.decode.worldgen.ruletest.RuleTestDecoders");
         }
         return Holder.DECODER.decode(minecraftRuleTest);
     }
