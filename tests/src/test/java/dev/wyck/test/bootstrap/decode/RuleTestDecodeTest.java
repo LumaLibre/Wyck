@@ -2,6 +2,7 @@ package dev.wyck.test.bootstrap.decode;
 
 import dev.wyck.keys.ResourceKey;
 import dev.wyck.test.bootstrap.MinecraftBootstrap;
+import dev.wyck.test.bootstrap.ServerFixtures;
 import dev.wyck.util.BukkitBootstrapUtil;
 import dev.wyck.worldgen.ruletest.AlwaysTrueTest;
 import dev.wyck.worldgen.ruletest.BlockMatchTest;
@@ -10,7 +11,7 @@ import dev.wyck.worldgen.ruletest.RandomBlockMatchTest;
 import dev.wyck.worldgen.ruletest.RandomBlockStateMatchTest;
 import dev.wyck.worldgen.ruletest.RuleTest;
 import dev.wyck.worldgen.ruletest.TagMatchTest;
-import net.minecraft.core.registries.BuiltInRegistries;
+import dev.wyck.wrapper.decode.Decoder;
 import org.bukkit.Material;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -34,8 +35,8 @@ class RuleTestDecodeTest {
 
     @Test
     void everyVanillaRuleTestTypeHasADecoder() {
-        var decoders = new dev.wyck.decode.worldgen.ruletest.RuleTestDecoders();
-        List<ResourceKey> missing = BuiltInRegistries.RULE_TEST.keySet().stream()
+        var decoders = Decoder.create("dev.wyck.*?.decode.worldgen.ruletest.RuleTestDecoders");
+        List<ResourceKey> missing = ServerFixtures.ruleTests().keySet().stream()
             .map(key -> ResourceKey.of(key.getNamespace(), key.getPath()))
             .filter(key -> !UNWRAPPED.contains(key))
             .filter(key -> !decoders.handles(key))

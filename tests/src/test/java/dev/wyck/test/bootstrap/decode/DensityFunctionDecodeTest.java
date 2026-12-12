@@ -16,13 +16,14 @@ import dev.wyck.worldgen.function.simple.TwoArgumentSimpleFunction;
 import dev.wyck.worldgen.function.transformer.ClampedTransformer;
 import dev.wyck.worldgen.synth.ComposedNoiseParameters;
 import dev.wyck.worldgen.synth.NoiseParameters;
+import dev.wyck.wrapper.decode.Decoder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.world.level.levelgen.densityfunction.DensityFunctions;
+import org.jspecify.annotations.NullMarked;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.jspecify.annotations.NullMarked;
 
 import java.util.List;
 import java.util.Set;
@@ -50,10 +51,10 @@ class DensityFunctionDecodeTest {
         key("old_blended_noise")
     );
 
-    private static dev.wyck.decode.worldgen.function.DensityFunctionDecoders decoders() {
+    private static Decoder<DensityFunction> decoders() {
         record Holder() {
-            static final dev.wyck.decode.worldgen.function.DensityFunctionDecoders INSTANCE =
-                new dev.wyck.decode.worldgen.function.DensityFunctionDecoders();
+            static final Decoder<DensityFunction> INSTANCE =
+                Decoder.create("dev.wyck.*?.decode.worldgen.function.DensityFunctionDecoders");
         }
         return Holder.INSTANCE;
     }
@@ -79,6 +80,16 @@ class DensityFunctionDecodeTest {
     void nothingListedAsUnwrappedActuallyHasADecoder() {
         List<ResourceKey> stale = UNWRAPPED.stream().filter(decoders()::handles).toList();
         assertTrue(stale.isEmpty(), () -> "these types have a decoder and should leave the unwrapped list: " + stale);
+    }
+
+    @Test
+    void interpolationPreservesHorizontalAndVerticalCellSizes() {
+        Marker original = Marker.interpolated(DensityFunction.yClampedGradient(-64, 320, 1, -1), 2, 8);
+        var decoded = assertInstanceOf(Marker.class, DensityFunction.decode(original.asHandle()));
+        assertEquals(Marker.Type.INTERPOLATED, decoded.type());
+        assertEquals(2, decoded.cellSizeHorizontal());
+        assertEquals(8, decoded.cellSizeVertical());
+        assertEquals(encode(original.asHandle()), encode(decoded.asHandle()));
     }
 
     @Test

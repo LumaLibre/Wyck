@@ -26,8 +26,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class WireProviderResolutionTest {
 
-    private static final Pattern TEMPLATE = Pattern.compile("(?:WireProvider|Decoder)\\.(?:create|construct)\\(\"([^\"]+)\"\\)");
-    private static final Pattern VERSION_DIR = Pattern.compile("^v\\d\\w*$");
+    private static final Pattern TEMPLATE = Pattern.compile("(?:WireProvider|Decoder)\\.(?:<\\w+>)?(?:create|construct)\\(\"([^\"]+)\"\\)");
 
     @Test
     void everyWireProviderTemplatePointsAtRealSource() throws IOException {
@@ -36,7 +35,8 @@ class WireProviderResolutionTest {
         assertFalse(sourceRoots.isEmpty(), "no src/main/java roots found under " + repoRoot);
 
         Set<String> declaredClasses = declaredClasses(sourceRoots);
-        Set<String> versionIds = versionIds(sourceRoots);
+        // The default version has no source directory. Keep this test independent of server bootstrap.
+        List<String> versionIds = List.of("v26_3", "v26_4");
 
         List<String> failures = new ArrayList<>();
         for (Path root : sourceRoots) {
@@ -45,8 +45,11 @@ class WireProviderResolutionTest {
                     Matcher matcher = TEMPLATE.matcher(Files.readString(file));
                     while (matcher.find()) {
                         String template = matcher.group(1);
-                        if (!resolves(template, declaredClasses, versionIds)) {
-                            failures.add(repoRoot.relativize(file) + " template '" + template + "' matches no class in the source tree");
+                        for (String version : versionIds) {
+                            if (resolves(template, declaredClasses, version)) {
+                                continue;
+                            }
+                            failures.add(repoRoot.relativize(file) + " template '" + template + "' missing for " + version);
                         }
                     }
                 }
@@ -56,13 +59,13 @@ class WireProviderResolutionTest {
         assertTrue(failures.isEmpty(), "WireProvider templates pointing at missing classes:\n  " + String.join("\n  ", failures));
     }
 
-    private static boolean resolves(String template, Set<String> declaredClasses, Set<String> versionIds) {
+    private static boolean resolves(String template, Set<String> declaredClasses, String v) {
         Set<String> candidates = new LinkedHashSet<>();
         if (template.contains("*?")) {
-            for (String v : versionIds) candidates.add(template.replace("*?", v));
+            candidates.add(template.replace("*?", v));
             candidates.add(template.replace("*?.", ""));
         } else if (template.contains("*")) {
-            for (String v : versionIds) candidates.add(template.replace("*", v));
+            candidates.add(template.replace("*", v));
         } else {
             candidates.add(template);
         }
@@ -89,26 +92,12 @@ class WireProviderResolutionTest {
         return classes;
     }
 
-    private static Set<String> versionIds(List<Path> sourceRoots) throws IOException {
-        Set<String> ids = new HashSet<>();
-        for (Path root : sourceRoots) {
-            Path wyck = root.resolve("dev").resolve("wyck");
-            if (!Files.isDirectory(wyck)) continue;
-            try (Stream<Path> children = Files.list(wyck)) {
-                children.filter(Files::isDirectory)
-                        .map(p -> p.getFileName().toString())
-                        .filter(name -> VERSION_DIR.matcher(name).matches())
-                        .forEach(ids::add);
-            }
-        }
-        return ids;
-    }
-
     private static List<Path> sourceRoots(Path repoRoot) throws IOException {
-        Path suffix = Path.of("src", "main", "java");
+        Path main = Path.of("src", "main", "java");
+        Path decoders = Path.of("src", "decoders", "java");
         List<Path> roots = new ArrayList<>();
         try (Stream<Path> walk = Files.walk(repoRoot)) {
-            walk.filter(Files::isDirectory).filter(p -> p.endsWith(suffix)).forEach(roots::add);
+            walk.filter(Files::isDirectory).filter(p -> p.endsWith(main) || p.endsWith(decoders)).forEach(roots::add);
         }
         return roots;
     }

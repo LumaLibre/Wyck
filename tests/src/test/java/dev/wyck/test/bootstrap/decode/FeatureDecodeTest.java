@@ -1,55 +1,57 @@
 package dev.wyck.test.bootstrap.decode;
 
+import dev.wyck.factory.Versions;
 import dev.wyck.keys.ResourceKey;
+import dev.wyck.tags.TagSet;
 import dev.wyck.test.bootstrap.MinecraftBootstrap;
 import dev.wyck.util.BukkitBootstrapUtil;
 import dev.wyck.util.WeightedList;
 import dev.wyck.worldgen.blockpredicates.BlockPredicate;
 import dev.wyck.worldgen.feature.Feature;
 import dev.wyck.worldgen.feature.FeatureType;
-import dev.wyck.worldgen.feature.configurations.BlockPileFeature;
+import dev.wyck.worldgen.feature.configurations.BambooFeature;
 import dev.wyck.worldgen.feature.configurations.BlockBlobFeature;
 import dev.wyck.worldgen.feature.configurations.BlockColumnFeature;
-import dev.wyck.worldgen.feature.configurations.IcebergFeature;
-import dev.wyck.worldgen.feature.configurations.SequenceFeature;
+import dev.wyck.worldgen.feature.configurations.BlockPileFeature;
 import dev.wyck.worldgen.feature.configurations.DeltaFeature;
 import dev.wyck.worldgen.feature.configurations.DiskFeature;
 import dev.wyck.worldgen.feature.configurations.EndGatewayFeature;
 import dev.wyck.worldgen.feature.configurations.EndSpikeFeature;
 import dev.wyck.worldgen.feature.configurations.FeatureConfiguration;
 import dev.wyck.worldgen.feature.configurations.FillLayerFeature;
+import dev.wyck.worldgen.feature.configurations.HugeRedMushroomFeature;
+import dev.wyck.worldgen.feature.configurations.IcebergFeature;
 import dev.wyck.worldgen.feature.configurations.LakeFeature;
 import dev.wyck.worldgen.feature.configurations.LargeDripstoneFeature;
 import dev.wyck.worldgen.feature.configurations.MultifaceGrowthFeature;
 import dev.wyck.worldgen.feature.configurations.NoOpFeature;
-import dev.wyck.worldgen.feature.configurations.HugeRedMushroomFeature;
-import dev.wyck.worldgen.feature.configurations.BambooFeature;
 import dev.wyck.worldgen.feature.configurations.OreFeature;
 import dev.wyck.worldgen.feature.configurations.RandomBooleanSelectorFeature;
 import dev.wyck.worldgen.feature.configurations.RandomSelectorFeature;
-import dev.wyck.worldgen.feature.configurations.SimpleBlockFeature;
 import dev.wyck.worldgen.feature.configurations.ReplaceBlobsFeature;
 import dev.wyck.worldgen.feature.configurations.ReplaceBlockFeature;
 import dev.wyck.worldgen.feature.configurations.SculkPatchFeature;
-import dev.wyck.worldgen.feature.configurations.SpringFeature;
-import dev.wyck.worldgen.feature.configurations.SpikeFeature;
+import dev.wyck.worldgen.feature.configurations.SequenceFeature;
+import dev.wyck.worldgen.feature.configurations.SimpleBlockFeature;
 import dev.wyck.worldgen.feature.configurations.SpeleothemClusterFeature;
 import dev.wyck.worldgen.feature.configurations.SpeleothemFeature;
+import dev.wyck.worldgen.feature.configurations.SpikeFeature;
+import dev.wyck.worldgen.feature.configurations.SpringFeature;
 import dev.wyck.worldgen.feature.configurations.UnderwaterMagmaFeature;
-import dev.wyck.worldgen.feature.configurations.WeightedRandomSelectorFeature;
 import dev.wyck.worldgen.feature.configurations.VegetationPatchFeature;
+import dev.wyck.worldgen.feature.configurations.WeightedRandomSelectorFeature;
 import dev.wyck.worldgen.feature.configurations.end.EndSpike;
 import dev.wyck.worldgen.feature.types.ComposedFeature;
-import dev.wyck.worldgen.stateproviders.BlockStateProvider;
 import dev.wyck.worldgen.material.FluidState;
 import dev.wyck.worldgen.material.FluidType;
-import dev.wyck.worldgen.stateproviders.SimpleStateProvider;
-import dev.wyck.worldgen.valueproviders.IntProvider;
-import dev.wyck.worldgen.valueproviders.FloatProvider;
 import dev.wyck.worldgen.placement.PlacedFeatures;
 import dev.wyck.worldgen.ruletest.RuleTest;
-import dev.wyck.tags.TagSet;
+import dev.wyck.worldgen.stateproviders.BlockStateProvider;
+import dev.wyck.worldgen.stateproviders.SimpleStateProvider;
 import dev.wyck.worldgen.surface.condition.CaveSurface;
+import dev.wyck.worldgen.valueproviders.FloatProvider;
+import dev.wyck.worldgen.valueproviders.IntProvider;
+import dev.wyck.wrapper.decode.Decoder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import org.bukkit.Material;
 import org.junit.jupiter.api.Test;
@@ -76,7 +78,7 @@ class FeatureDecodeTest {
 
     @Test
     void everyVanillaFeatureTypeIsDecodedOrExplicitlyUnwrapped() {
-        var decoders = new dev.wyck.decode.worldgen.feature.FeatureConfigurationDecoders();
+        var decoders = Decoder.create("dev.wyck.*?.decode.worldgen.feature.FeatureConfigurationDecoders");
         List<ResourceKey> missing = BuiltInRegistries.FEATURE_TYPE.keySet().stream()
             .map(id -> ResourceKey.of(id.getNamespace(), id.getPath()))
             .filter(key -> !UNWRAPPED.contains(key))
@@ -201,7 +203,7 @@ class FeatureDecodeTest {
             )).config());
         assertEquals(FluidType.FLOWING_WATER, spring.state().fluid());
         assertEquals(5, spring.state().amount());
-        assertTrue(spring.state().falling());
+        assertEquals(Versions.ACTIVE == Versions.V26_3.version(), spring.state().falling());
         assertEquals(Set.of(Material.STONE, Material.DEEPSLATE), spring.validBlocks());
 
         MultifaceGrowthFeature multiface = assertInstanceOf(MultifaceGrowthFeature.class,
@@ -275,7 +277,7 @@ class FeatureDecodeTest {
         assertEquals(0.3f, speleothem.chanceOfTallerGeneration());
 
         LargeDripstoneFeature large = assertInstanceOf(LargeDripstoneFeature.class,
-            decode(FeatureType.LARGE_DRIPSTONE, LargeDripstoneFeature.of(
+            decode(Versions.ACTIVE == Versions.V26_3.version() ? FeatureType.LARGE_DRIPSTONE : FeatureType.LARGE_SPELEOTHEM, LargeDripstoneFeature.of(
                 Set.of(Material.STONE), 30, IntProvider.uniform(2, 5), FloatProvider.uniform(0.5f, 1.5f),
                 0.5f, FloatProvider.uniform(0.5f, 2.0f), FloatProvider.constant(1.0f),
                 FloatProvider.uniform(0.0f, 1.0f), 2, 0.5f

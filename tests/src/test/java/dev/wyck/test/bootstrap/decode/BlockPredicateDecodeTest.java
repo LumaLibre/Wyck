@@ -18,6 +18,7 @@ import dev.wyck.worldgen.blockpredicates.SolidPredicate;
 import dev.wyck.worldgen.blockpredicates.TrueBlockPredicate;
 import dev.wyck.worldgen.blockpredicates.WouldSurvivePredicate;
 import dev.wyck.worldgen.material.FluidType;
+import dev.wyck.wrapper.decode.Decoder;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -45,10 +46,10 @@ class BlockPredicateDecodeTest {
         ResourceKey.minecraft("volume_match")
     );
 
-    private static dev.wyck.decode.worldgen.blockpredicates.BlockPredicateDecoders decoders() {
+    private static Decoder<BlockPredicate> decoders() {
         record Holder() {
-            static final dev.wyck.decode.worldgen.blockpredicates.BlockPredicateDecoders INSTANCE =
-                new dev.wyck.decode.worldgen.blockpredicates.BlockPredicateDecoders();
+            static final Decoder<BlockPredicate> INSTANCE =
+                Decoder.create("dev.wyck.*?.decode.worldgen.blockpredicates.BlockPredicateDecoders");
         }
         return Holder.INSTANCE;
     }
@@ -106,6 +107,10 @@ class BlockPredicateDecodeTest {
                 new BlockVector(1, 0, 0), List.of(FluidType.WATER, FluidType.LAVA)
             ).asHandle()));
         assertEquals(List.of(FluidType.WATER, FluidType.LAVA), fluids.fluids());
+
+        var flowing = MatchingFluidsPredicate.of(List.of(FluidType.FLOWING_WATER, FluidType.FLOWING_LAVA));
+        assertEquals(flowing.fluids(), assertInstanceOf(MatchingFluidsPredicate.class,
+            BlockPredicate.decode(flowing.asHandle())).fluids());
 
         HasSturdyFacePredicate sturdy = assertInstanceOf(HasSturdyFacePredicate.class,
             BlockPredicate.decode(HasSturdyFacePredicate.of(new BlockVector(0, -1, 0), BlockFace.UP).asHandle()));

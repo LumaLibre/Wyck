@@ -7,16 +7,13 @@ import dev.wyck.worldgen.biome.custom.CustomBiomeSource;
 import dev.wyck.worldgen.chunk.ChunkGenerator;
 import dev.wyck.worldgen.chunk.FlatLevelSource;
 import dev.wyck.worldgen.chunk.flat.FlatLevelGeneratorSettings;
-import dev.wyck.util.BootstrapSafeMinecraftRegistries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.core.Holder;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.LevelHeightAccessor;
-import net.minecraft.world.level.NoiseColumn;
 import net.minecraft.world.level.biome.BiomeGenerationSettings;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraft.world.level.levelgen.RandomState;
-import net.minecraft.world.level.block.Blocks;
 import org.bukkit.Material;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -30,9 +27,12 @@ class ChunkGeneratorTest {
 
     private static final LevelHeightAccessor OVERWORLD = LevelHeightAccessor.create(-64, 384);
 
-    private static RandomState randomState() {
-        return RandomState.create(
-                BootstrapSafeMinecraftRegistries.getter(net.minecraft.core.registries.Registries.NOISE), 0L, BootstrapSafeMinecraftRegistries.mappedRegistry(net.minecraft.core.registries.Registries.NOISE_SETTINGS).getOrThrow(net.minecraft.world.level.levelgen.NoiseGeneratorSettings.OVERWORLD).value());
+    private static net.minecraft.world.level.block.state.BlockState layer(
+        net.minecraft.world.level.chunk.ChunkGenerator generator, int y
+    ) {
+        var layers = ((net.minecraft.world.level.levelgen.FlatLevelSource) generator).settings().getLayers();
+        int index = y - OVERWORLD.getMinY();
+        return index < layers.size() ? layers.get(index) : Blocks.AIR.defaultBlockState();
     }
 
     private static net.minecraft.world.level.chunk.ChunkGenerator classicFlat() {
@@ -50,18 +50,18 @@ class ChunkGeneratorTest {
 
     @Test
     void aFlatGeneratorProducesItsLayersInOrderFromTheBottom() {
-        NoiseColumn column = classicFlat().getBaseColumn(0, 0, OVERWORLD, randomState());
+        var generator = classicFlat();
 
-        assertSame(Blocks.BEDROCK, column.getBlock(-64).getBlock(), "layer 1 (bedrock) at the world floor");
-        assertSame(Blocks.DIRT, column.getBlock(-63).getBlock(), "layer 2 (dirt) directly above bedrock");
-        assertSame(Blocks.DIRT, column.getBlock(-62).getBlock(), "layer 2 is two blocks tall");
-        assertSame(Blocks.GRASS_BLOCK, column.getBlock(-61).getBlock(), "layer 3 (grass) on top");
-        assertSame(Blocks.AIR, column.getBlock(-60).getBlock(), "nothing above the last layer");
+        assertSame(Blocks.BEDROCK, layer(generator, -64).getBlock(), "layer 1 (bedrock) at the world floor");
+        assertSame(Blocks.DIRT, layer(generator, -63).getBlock(), "layer 2 (dirt) directly above bedrock");
+        assertSame(Blocks.DIRT, layer(generator, -62).getBlock(), "layer 2 is two blocks tall");
+        assertSame(Blocks.GRASS_BLOCK, layer(generator, -61).getBlock(), "layer 3 (grass) on top");
+        assertSame(Blocks.AIR, layer(generator, -60).getBlock(), "nothing above the last layer");
     }
 
     @Test
     void aFlatGeneratorReportsTheHeightItActuallyBuilt() {
-        int height = classicFlat().getBaseHeight(0, 0, Heightmap.Types.WORLD_SURFACE_WG, OVERWORLD, randomState());
+        int height = classicFlat().getFirstFreeHeight(0, 0, Heightmap.Types.WORLD_SURFACE_WG, OVERWORLD, DensityTestSupport.STATE);
 
         assertEquals(-60, height);
     }
@@ -77,11 +77,9 @@ class ChunkGeneratorTest {
                 .build()
                 .asHandle();
 
-        NoiseColumn column = thick.getBaseColumn(0, 0, OVERWORLD, randomState());
-
-        assertSame(Blocks.STONE, column.getBlock(-64).getBlock(), "bottom of the stone layer");
-        assertSame(Blocks.STONE, column.getBlock(-55).getBlock(), "top of the stone layer");
-        assertSame(Blocks.AIR, column.getBlock(-54).getBlock(), "one past a 10-block layer");
+        assertSame(Blocks.STONE, layer(thick, -64).getBlock(), "bottom of the stone layer");
+        assertSame(Blocks.STONE, layer(thick, -55).getBlock(), "top of the stone layer");
+        assertSame(Blocks.AIR, layer(thick, -54).getBlock(), "one past a 10-block layer");
     }
 
     @Test
@@ -106,11 +104,11 @@ class ChunkGeneratorTest {
                 .build()
                 .asHandle();
 
-        NoiseColumn viaFactoryColumn = viaFactory.getBaseColumn(0, 0, OVERWORLD, randomState());
-        NoiseColumn viaBuilderColumn = classicFlat().getBaseColumn(0, 0, OVERWORLD, randomState());
+        var viaFactoryColumn = viaFactory.getBaseColumn(0, 0, OVERWORLD, DensityTestSupport.STATE);
+        var viaBuilderColumn = classicFlat().getBaseColumn(0, 0, OVERWORLD, DensityTestSupport.STATE);
 
         for (int y = -64; y < -58; y++) {
-            assertSame(viaBuilderColumn.getBlock(y).getBlock(), viaFactoryColumn.getBlock(y).getBlock(), "ChunkGenerator.flat() and FlatLevelSource.builder() disagree at y=" + y);
+            assertSame(viaBuilderColumn.getBlock(y), viaFactoryColumn.getBlock(y), "ChunkGenerator.flat() and FlatLevelSource.builder() disagree at y=" + y);
         }
     }
 
