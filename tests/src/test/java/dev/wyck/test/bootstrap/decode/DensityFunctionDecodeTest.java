@@ -6,6 +6,7 @@ import dev.wyck.keys.ResourceKey;
 import dev.wyck.test.bootstrap.MinecraftBootstrap;
 import dev.wyck.util.BootstrapSafeMinecraftRegistries;
 import dev.wyck.worldgen.function.DensityFunction;
+import dev.wyck.worldgen.function.simple.Beardifier;
 import dev.wyck.worldgen.function.misc.Marker;
 import dev.wyck.worldgen.function.misc.RangeChoice;
 import dev.wyck.worldgen.function.misc.ReferencedDensityFunction;
@@ -37,7 +38,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class DensityFunctionDecodeTest {
 
     private static final Set<ResourceKey> UNWRAPPED = Set.of(
-        key("beardifier"),
         key("distance_to_point"),
         key("floor"),
         key("round"),
@@ -80,6 +80,15 @@ class DensityFunctionDecodeTest {
     void nothingListedAsUnwrappedActuallyHasADecoder() {
         List<ResourceKey> stale = UNWRAPPED.stream().filter(decoders()::handles).toList();
         assertTrue(stale.isEmpty(), () -> "these types have a decoder and should leave the unwrapped list: " + stale);
+    }
+
+    @Test
+    void beardifierDecodesAloneAndInsideAComposedDensity() {
+        assertEquals(DensityFunctions.beardifier(), DensityFunction.beardifier().asHandle());
+        assertInstanceOf(Beardifier.class, DensityFunction.decode(DensityFunctions.beardifier()));
+
+        DensityFunction original = DensityFunction.yClampedGradient(-64, 320, 1, -1).add(DensityFunction.beardifier());
+        assertEquals(encode(original.asHandle()), encode(DensityFunction.decode(original.asHandle()).asHandle()));
     }
 
     @Test
