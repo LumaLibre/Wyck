@@ -173,15 +173,6 @@ public class TestPlugin extends JavaPlugin implements Listener {
             SurfaceRule.ifTrue(underFloor, subBlocks)
         ));
 
-        NoiseGeneratorSettings noiseSettings = NoiseGeneratorSettings.builder()
-            .noiseSettings(NoiseSettings.OVERWORLD)
-            .defaultBlock(Material.STONE)
-            .defaultFluid(Material.WATER)
-            .surfaceRule(surfaceRule)
-            .seaLevel(63)
-            //.aquifers(AquiferSettings)
-            .build();
-
         NoiseBasedChunkGenerator generator = NoiseBasedChunkGenerator.of(biomeSource, Noise.overworld());
 
         LevelCreator spec = LevelCreator.builder(levelKey)
