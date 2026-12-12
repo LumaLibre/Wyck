@@ -9,6 +9,7 @@ import dev.wyck.worldgen.function.misc.Marker;
 import dev.wyck.worldgen.function.misc.RangeChoice;
 import dev.wyck.worldgen.function.misc.ReferencedDensityFunction;
 import dev.wyck.worldgen.function.noise.ShiftedFunction;
+import dev.wyck.worldgen.function.simple.Beardifier;
 import dev.wyck.worldgen.function.simple.BlendAlpha;
 import dev.wyck.worldgen.function.simple.BlendOffset;
 import dev.wyck.worldgen.function.simple.ConstantSimpleFunction;
@@ -42,6 +43,7 @@ public abstract class AbstractDensityFunctionDecoders extends DecoderRegistry<De
     protected AbstractDensityFunctionDecoders() {
         register(REFERENCE, this::reference);
         register("constant", function -> ConstantSimpleFunction.of(((ConstantFunction) function).value()));
+        register("beardifier", _ -> Beardifier.INSTANCE);
         register("blend_alpha", _ -> BlendAlpha.INSTANCE);
         register("blend_offset", _ -> BlendOffset.INSTANCE);
         register("clamp", function -> {

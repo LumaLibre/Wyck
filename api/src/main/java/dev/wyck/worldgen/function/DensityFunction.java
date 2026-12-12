@@ -14,6 +14,7 @@ import dev.wyck.worldgen.function.noise.MappedNoiseFunction;
 import dev.wyck.worldgen.function.noise.NoiseFunction;
 import dev.wyck.worldgen.function.noise.ShiftedFunction;
 import dev.wyck.worldgen.function.noise.ShiftedNoise2dFunction;
+import dev.wyck.worldgen.function.simple.Beardifier;
 import dev.wyck.worldgen.function.simple.BlendAlpha;
 import dev.wyck.worldgen.function.simple.BlendOffset;
 import dev.wyck.worldgen.function.simple.ConstantSimpleFunction;
@@ -448,6 +449,17 @@ public interface DensityFunction extends Wrapper, Keyed {
     @AsOf("3.0.0")
     static EndIslands endIslands() {
         return EndIslands.of();
+    }
+
+    /**
+     * The beardifier density function, which adds the terrain adaptation of nearby structures.
+     * Add it to a custom final density so structures that adapt terrain are not buried.
+     * @return the beardifier density function
+     * @since 4.0.0
+     */
+    @AsOf("4.0.0")
+    static Beardifier beardifier() {
+        return Beardifier.INSTANCE;
     }
 
     /**

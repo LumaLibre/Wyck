@@ -38,6 +38,7 @@ import dev.wyck.worldgen.feature.configurations.SpeleothemClusterFeature;
 import dev.wyck.worldgen.feature.configurations.SpeleothemFeature;
 import dev.wyck.worldgen.feature.configurations.SpikeFeature;
 import dev.wyck.worldgen.feature.configurations.SpringFeature;
+import dev.wyck.worldgen.feature.configurations.SteppedColumnClusterFeature;
 import dev.wyck.worldgen.feature.configurations.TemplateFeature;
 import dev.wyck.worldgen.feature.configurations.TreeFeature;
 import dev.wyck.worldgen.feature.configurations.UnderwaterMagmaFeature;
@@ -291,6 +292,16 @@ public abstract class AbstractFeatureConfigurationDecoders extends DecoderRegist
                 FeatureSize.decode(config.minimumSize()),
                 config.decorators().stream().map(TreeDecorator::decode).toList(),
                 config.ignoreVines(), BlockStateProvider.decode(config.belowTrunkProvider())
+            );
+        });
+        register("stepped_column_cluster", configured -> {
+            var config = (net.minecraft.world.level.levelgen.feature.SteppedColumnClusterFeature) configured;
+            return SteppedColumnClusterFeature.of(
+                BlockStateProvider.decode(config.block()),
+                BlockPredicate.decode(config.continueThrough()), BlockPredicate.decode(config.canReplace()),
+                TagSet.decodeBlocks(config.cannotPlaceOn()),
+                IntProvider.decode(config.clusterReach()), IntProvider.decode(config.columnCount()),
+                IntProvider.decode(config.columnReach()), IntProvider.decode(config.height())
             );
         });
         register("fallen_tree", configured -> {

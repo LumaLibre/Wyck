@@ -312,6 +312,16 @@ public interface FeatureConfiguration extends Wrapper {
     }
 
     /**
+     * Creates a builder for a {@link SteppedColumnClusterFeature}.
+     * @return a new stepped column cluster configuration builder
+     * @since 4.0.0
+     */
+    @AsOf("4.0.0")
+    static SteppedColumnClusterFeature.Builder steppedColumnCluster() {
+        return SteppedColumnClusterFeature.builder();
+    }
+
+    /**
      * Creates a builder for a {@link TreeFeature}.
      * @return a new tree configuration builder
      * @since 3.0.0
