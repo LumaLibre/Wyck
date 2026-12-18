@@ -7,5 +7,5 @@ dependencies {
     api(project(":api"))
     api(project(":runtime"))
 
-    paperweight.paperDevBundle(libs.versions.minecraft.v26.m4)
+    paperweight.paperDevBundle(libs.versions.minecraft.v26.m4.r1)
 }

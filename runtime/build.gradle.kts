@@ -8,5 +8,5 @@ dependencies {
     compileOnly(libs.protocollib)
     compileOnly(libs.packetevents)
 
-    paperweight.paperDevBundle(libs.versions.minecraft.v26.m4)
+    paperweight.paperDevBundle(libs.versions.minecraft.v26.m4.r1)
 }

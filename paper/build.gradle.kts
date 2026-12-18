@@ -8,12 +8,12 @@ plugins {
     alias(libs.plugins.modrinth.minotaur)
 }
 
-val supported = listOf("26.3", "26.4")
+val supported = listOf("26.3", "26.4", "26.4.1")
 
 group = "dev.wyck.paper"
 
 dependencies {
-    paperweight.paperDevBundle(libs.versions.minecraft.v26.m4)
+    paperweight.paperDevBundle(libs.versions.minecraft.v26.m4.r1)
     compileOnly(libs.spongepowered.configurate.yaml) {
         isTransitive = false
     }

@@ -72,8 +72,7 @@ class FeatureDecodeTest {
         key("random_neighbor_spread"),
         key("projected_random_patchy_square"),
         key("overlay"),
-        key("end_podium"),
-        key("stepped_column_cluster")
+        key("end_podium")
     );
 
     @Test
@@ -390,9 +389,7 @@ class FeatureDecodeTest {
         assertEquals(CaveSurface.CEILING, waterlogged.surface());
     }
 
-    private static <C extends FeatureConfiguration> void assertConfig(
-        FeatureType type, C configuration, Class<C> expected
-    ) {
+    private static <C extends FeatureConfiguration> void assertConfig(FeatureType type, C configuration, Class<C> expected) {
         assertInstanceOf(expected, decode(type, configuration).config());
     }
 

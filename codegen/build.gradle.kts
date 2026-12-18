@@ -7,7 +7,7 @@ plugins {
 group = "dev.wyck.codegen"
 
 dependencies {
-    paperweight.paperDevBundle(libs.versions.minecraft.v26.m4)
+    paperweight.paperDevBundle(libs.versions.minecraft.v26.m4.r1)
     implementation("com.palantir.javapoet:javapoet:0.19.0")
     implementation("org.jetbrains:annotations:26.1.0")
 }

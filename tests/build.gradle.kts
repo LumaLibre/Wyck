@@ -9,7 +9,7 @@ group = "dev.wyck.tests"
 val minecraftVersion = providers.gradleProperty("minecraftVersion").getOrElse("26.4")
 val testBundle = when (minecraftVersion) {
     "26.3" -> libs.versions.minecraft.v26.m3
-    "26.4" -> libs.versions.minecraft.v26.m4
+    "26.4", "26.4.1" -> libs.versions.minecraft.v26.m4.r1
     else -> error("Unsupported test server $minecraftVersion")
 }
 sourceSets.test {

@@ -7,7 +7,7 @@ dependencies {
     implementation(project(":bundle")) {
         exclude(group = "org.bukkit")
     }
-    paperweight.paperDevBundle(libs.versions.minecraft.v26.m4)
+    paperweight.paperDevBundle(libs.versions.minecraft.v26.m4.r1)
 }
 
 tasks {
